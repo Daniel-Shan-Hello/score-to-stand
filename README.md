@@ -42,6 +42,15 @@ If it hands you finished parts without asking anything, it has not followed the 
 
 **MuseScore is too large for your app, or the link is dead?** Leave the file out: the AI can download it itself if its workspace reaches GitHub. By hand it is on the [page of version 4.7.8](https://github.com/musescore/MuseScore/releases/tag/v4.7.8) under "Assets" (the name ends in `x86_64.AppImage`), and the newest version is on [musescore.org](https://musescore.org/en/download).
 
+**Claude: install it once, and it stays up to date**
+
+1. Open [claude.ai/plugins](https://claude.ai/plugins) in your browser and choose **Add**, **Add marketplace**, **Add from a repository**.
+2. Enter `Daniel-Shan-Hello/score-to-stand`, leave **Sync automatically** on, and press **Sync**. This only adds the source; the skill is not installed yet.
+3. Find **Score to Stand** on the Plugins page, open it, and press **Add**.
+4. Reload the page and start a new chat. Attach your score and MuseScore, and type `/score`, or simply ask for the parts.
+
+If the desktop app does not show it yet, quit the app completely and open it again.
+
 **To keep the skill in your app** instead of attaching it each time, upload the same file once, or its [zip](https://github.com/Daniel-Shan-Hello/score-to-stand/releases/latest/download/score-to-stand.zip) if the app asks for one ([Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)). It does not update itself. The first page of every draft names its version; for a newer one, download the file again and upload it in place of the old one.
 
 **Claude Code, Codex and other coding agents**: install it with one line, and ask in the same way. It uses the MuseScore 4 on your computer. `npx skills update` brings the newest version.
