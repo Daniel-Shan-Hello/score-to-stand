@@ -1,0 +1,2705 @@
+{
+ "score": "score.musicxml",
+ "title_block": {
+  "title": "D’un matin de printemps",
+  "subtitle": "",
+  "movement": "",
+  "composer": "Lili Boulanger"
+ },
+ "parts": [
+  {
+   "name": "Piccolo",
+   "part_id": "P1",
+   "label": "Picc"
+  },
+  {
+   "name": "Flute 1",
+   "part_id": "P2",
+   "label": "Fl 1"
+  },
+  {
+   "name": "Flute 2",
+   "part_id": "P3",
+   "label": "Fl 2"
+  },
+  {
+   "name": "Oboe 1",
+   "part_id": "P4",
+   "label": "Ob 1"
+  },
+  {
+   "name": "Oboe 2",
+   "part_id": "P5",
+   "label": "Ob 2"
+  },
+  {
+   "name": "English Horn",
+   "part_id": "P6",
+   "label": "E Hn"
+  },
+  {
+   "name": "A Clarinet 1",
+   "part_id": "P7",
+   "label": "Cl 1"
+  },
+  {
+   "name": "A Clarinet 2",
+   "part_id": "P8",
+   "label": "Cl 2"
+  },
+  {
+   "name": "A Bass Clarinet",
+   "part_id": "P9",
+   "label": "B Cl"
+  },
+  {
+   "name": "Bassoon 1",
+   "part_id": "P10",
+   "label": "Bsn 1"
+  },
+  {
+   "name": "Bassoon 2",
+   "part_id": "P11",
+   "label": "Bsn 2"
+  },
+  {
+   "name": "Bass Sarrusophone",
+   "part_id": "P12",
+   "label": "B Sar"
+  },
+  {
+   "name": "F Horn 1",
+   "part_id": "P13",
+   "label": "F Hn 1"
+  },
+  {
+   "name": "F Horn 2",
+   "part_id": "P14",
+   "label": "F Hn 2"
+  },
+  {
+   "name": "F Horn 3",
+   "part_id": "P15",
+   "label": "F Hn 3"
+  },
+  {
+   "name": "F Horn 4",
+   "part_id": "P16",
+   "label": "F Hn 4"
+  },
+  {
+   "name": "C Trumpet 1",
+   "part_id": "P17",
+   "label": "C Tpt 1"
+  },
+  {
+   "name": "C Trumpet 2",
+   "part_id": "P18",
+   "label": "C Tpt 2"
+  },
+  {
+   "name": "Trombone 1",
+   "part_id": "P19",
+   "label": "Tbn 1"
+  },
+  {
+   "name": "Trombone 2",
+   "part_id": "P20",
+   "label": "Tbn 2"
+  },
+  {
+   "name": "Trombone 3",
+   "part_id": "P21",
+   "label": "Tbn 3"
+  },
+  {
+   "name": "Tuba",
+   "part_id": "P22",
+   "label": "Tba"
+  },
+  {
+   "name": "Percussionist 1",
+   "part_id": "P23",
+   "label": "Cym",
+   "same_player": [
+    "P24"
+   ]
+  },
+  {
+   "name": "Tambourine",
+   "part_id": "P24",
+   "label": "Tamb",
+   "in": "Percussionist 1"
+  },
+  {
+   "name": "Percussionist 2",
+   "part_id": "P25",
+   "label": "Tri"
+  },
+  {
+   "name": "Celesta",
+   "part_id": "P26",
+   "label": "Cel"
+  },
+  {
+   "name": "Harp",
+   "part_id": "P27",
+   "label": "Hrp"
+  },
+  {
+   "name": "Violin 1 / Vln Solo.",
+   "part_id": "P28",
+   "label": "Vln Solo.",
+   "in": "Violin 1"
+  },
+  {
+   "name": "Violin 1",
+   "part_id": "P29",
+   "label": "Vln 1",
+   "section": [
+    "P28",
+    "P30",
+    "P31"
+   ]
+  },
+  {
+   "name": "Violin 1 / Vln. 1 div(2)",
+   "part_id": "P30",
+   "label": "Vln. 1 div(2)",
+   "in": "Violin 1"
+  },
+  {
+   "name": "Violin 1 / Vln. 1 div(3)",
+   "part_id": "P31",
+   "label": "Vln. 1 div(3)",
+   "in": "Violin 1"
+  },
+  {
+   "name": "Violin 2 / Vln. 2 Solo",
+   "part_id": "P32",
+   "label": "Vln. 2 Solo",
+   "in": "Violin 2"
+  },
+  {
+   "name": "Violin 2",
+   "part_id": "P33",
+   "label": "Vln 2",
+   "section": [
+    "P32",
+    "P34"
+   ]
+  },
+  {
+   "name": "Violin 2 / Vln 2 div.",
+   "part_id": "P34",
+   "label": "Vln 2 div.",
+   "in": "Violin 2"
+  },
+  {
+   "name": "Viola / Vla.",
+   "part_id": "P35",
+   "label": "Vla.",
+   "in": "Viola"
+  },
+  {
+   "name": "Viola",
+   "part_id": "P36",
+   "label": "Vla",
+   "section": [
+    "P35"
+   ]
+  },
+  {
+   "name": "Violoncello / Vc. Solo",
+   "part_id": "P37",
+   "label": "Vc. Solo",
+   "in": "Violoncello"
+  },
+  {
+   "name": "Violoncello",
+   "part_id": "P38",
+   "label": "Vc",
+   "section": [
+    "P37",
+    "P39"
+   ]
+  },
+  {
+   "name": "Violoncello / Vcs div 2.",
+   "part_id": "P39",
+   "label": "Vcs div 2.",
+   "in": "Violoncello"
+  },
+  {
+   "name": "Contrabass",
+   "part_id": "P40",
+   "label": "Cb"
+  }
+ ],
+ "text_replace": {},
+ "text_remove": {
+  "Percussionist 1": [
+   [
+    1,
+    "baguette d’éponges"
+   ]
+  ]
+ },
+ "text_for_all": [],
+ "tacet": [
+  {
+   "part": "Celesta",
+   "measure": 142,
+   "proposed": true
+  }
+ ],
+ "harp_pedals": {},
+ "percussion": {
+  "Percussionist 1": {
+   "positions": {
+    "P23-I58": 0,
+    "P23-I82": 0,
+    "P24-I55": 0
+   },
+   "instruments": [
+    [
+     16,
+     "Cymbal (baguette d’éponges)"
+    ],
+    [
+     46,
+     "Tambourine, Castanets"
+    ],
+    [
+     95,
+     "Tambourine, Castanets"
+    ]
+   ],
+   "header": "Cymbal, Tambourine, Castanets",
+   "proposed": false
+  },
+  "Percussionist 2": {
+   "positions": {
+    "P25-I82": 0
+   },
+   "instruments": [],
+   "header": "",
+   "proposed": true
+  }
+ },
+ "footnotes": [],
+ "cue_lines": [
+  {
+   "measures": [
+    160,
+    160
+   ],
+   "source": "P4",
+   "staff": null,
+   "parts": [
+    "English Horn"
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    93,
+    94
+   ],
+   "source": "P13",
+   "staff": null,
+   "parts": [
+    "Percussionist 1"
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    1,
+    2
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    7,
+    8
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    12,
+    13
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    14,
+    15
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    19,
+    19
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    22,
+    24
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    25,
+    25
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    28,
+    29
+   ],
+   "source": "P9",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    32,
+    33
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    34,
+    35
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    36,
+    37
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    41,
+    42
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    44,
+    45
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    54,
+    55
+   ],
+   "source": "P7",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    56,
+    57
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    60,
+    61
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    62,
+    63
+   ],
+   "source": "P13",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    68,
+    69
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    73,
+    75
+   ],
+   "source": "P37",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    76,
+    77
+   ],
+   "source": "P30",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    80,
+    81
+   ],
+   "source": "P17",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    82,
+    83
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    89,
+    89
+   ],
+   "source": "P13",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    94,
+    95
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    98,
+    99
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    107,
+    107
+   ],
+   "source": "P13",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    113,
+    114
+   ],
+   "source": "P28",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    121,
+    122
+   ],
+   "source": "P28",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    123,
+    124
+   ],
+   "source": "P28",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    129,
+    130
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    138,
+    139
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    141,
+    141
+   ],
+   "source": "P4",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    144,
+    145
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    146,
+    147
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    150,
+    151
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    152,
+    153
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    157,
+    158
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    159,
+    160
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "source": "P13",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    166,
+    167
+   ],
+   "source": "P33",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    173,
+    173
+   ],
+   "source": "P10",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    180,
+    181
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    188,
+    189
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    194,
+    195
+   ],
+   "source": "P2",
+   "staff": null,
+   "proposed": true
+  },
+  {
+   "measures": [
+    205,
+    206
+   ],
+   "source": "P29",
+   "staff": null,
+   "proposed": true
+  }
+ ],
+ "landmarks": [
+  {
+   "measures": [
+    12,
+    13
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    22,
+    23
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    32,
+    33
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    44,
+    45
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    54,
+    55
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    62,
+    63
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    68,
+    69
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    82,
+    83
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    94,
+    95
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    98,
+    99
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    107,
+    107
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    113,
+    114
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    123,
+    124
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    129,
+    130
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    138,
+    139
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    144,
+    145
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    152,
+    153
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    159,
+    160
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    176,
+    177
+   ],
+   "proposed": true
+  },
+  {
+   "measures": [
+    192,
+    193
+   ],
+   "proposed": true
+  }
+ ],
+ "cues": {
+  "English Horn": [
+   [
+    1,
+    2
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    41,
+    42
+   ],
+   [
+    68,
+    69
+   ],
+   [
+    73,
+    74
+   ],
+   [
+    98,
+    99
+   ],
+   [
+    107,
+    107
+   ],
+   [
+    113,
+    114
+   ],
+   [
+    123,
+    124
+   ],
+   [
+    129,
+    130
+   ],
+   [
+    138,
+    139
+   ],
+   [
+    144,
+    145
+   ],
+   [
+    152,
+    153
+   ],
+   [
+    160,
+    160
+   ],
+   [
+    166,
+    167
+   ]
+  ],
+  "F Horn 3": [
+   [
+    1,
+    2
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    34,
+    35
+   ],
+   [
+    60,
+    61
+   ],
+   [
+    73,
+    74
+   ],
+   [
+    89,
+    89
+   ],
+   [
+    101,
+    102
+   ],
+   [
+    107,
+    107
+   ],
+   [
+    113,
+    114
+   ],
+   [
+    121,
+    122
+   ],
+   [
+    138,
+    139
+   ],
+   [
+    146,
+    147
+   ],
+   [
+    159,
+    160
+   ],
+   [
+    164,
+    165
+   ]
+  ],
+  "Tuba": [
+   [
+    1,
+    2
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    22,
+    23
+   ],
+   [
+    32,
+    33
+   ],
+   [
+    44,
+    45
+   ],
+   [
+    54,
+    55
+   ],
+   [
+    62,
+    63
+   ],
+   [
+    68,
+    69
+   ],
+   [
+    80,
+    81
+   ],
+   [
+    94,
+    95
+   ],
+   [
+    101,
+    102
+   ],
+   [
+    107,
+    107
+   ],
+   [
+    113,
+    114
+   ],
+   [
+    123,
+    124
+   ],
+   [
+    129,
+    130
+   ],
+   [
+    138,
+    139
+   ],
+   [
+    144,
+    145
+   ],
+   [
+    152,
+    153
+   ],
+   [
+    164,
+    165
+   ],
+   [
+    173,
+    173
+   ],
+   [
+    180,
+    181
+   ],
+   [
+    188,
+    189
+   ],
+   [
+    194,
+    195
+   ],
+   [
+    205,
+    206
+   ]
+  ],
+  "Celesta": [
+   [
+    22,
+    23
+   ],
+   [
+    32,
+    33
+   ],
+   [
+    44,
+    45
+   ],
+   [
+    54,
+    55
+   ],
+   [
+    62,
+    63
+   ],
+   [
+    68,
+    69
+   ],
+   [
+    74,
+    75
+   ],
+   [
+    81,
+    81
+   ],
+   [
+    101,
+    102
+   ],
+   [
+    107,
+    107
+   ],
+   [
+    113,
+    114
+   ]
+  ],
+  "Violin 1": [
+   [
+    34,
+    35
+   ],
+   [
+    56,
+    57
+   ],
+   [
+    101,
+    102
+   ],
+   [
+    107,
+    107
+   ],
+   [
+    141,
+    141
+   ],
+   [
+    150,
+    151
+   ]
+  ],
+  "Percussionist 1": [
+   [
+    1,
+    2
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    19,
+    19
+   ],
+   [
+    25,
+    25
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    36,
+    37
+   ],
+   [
+    44,
+    45
+   ],
+   [
+    56,
+    57
+   ],
+   [
+    68,
+    69
+   ],
+   [
+    76,
+    77
+   ],
+   [
+    82,
+    83
+   ],
+   [
+    93,
+    94
+   ],
+   [
+    101,
+    102
+   ],
+   [
+    121,
+    121
+   ],
+   [
+    138,
+    139
+   ],
+   [
+    150,
+    151
+   ],
+   [
+    157,
+    158
+   ],
+   [
+    166,
+    167
+   ],
+   [
+    180,
+    181
+   ],
+   [
+    188,
+    189
+   ],
+   [
+    194,
+    195
+   ]
+  ]
+ },
+ "rest_breaks": {},
+ "adjust": {
+  "Celesta": {
+   "74": {
+    "dest_staff": 1
+   }
+  },
+  "Percussionist 1": {
+   "188": {
+    "label_side": "above"
+   }
+  }
+ },
+ "judged": [
+  {
+   "measures": [
+    160,
+    160
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the oboe has six repeated notes, which the English Horn takes over in m. 161; the first violins only land on one note"
+  },
+  {
+   "measures": [
+    93,
+    94
+   ],
+   "decision": "cue Horn 1",
+   "reason": "the horn begins the triplet call and has both measures; the oboe rests in m. 93"
+  },
+  {
+   "measures": [
+    1,
+    2
+   ],
+   "decision": "cue Violin 1",
+   "reason": "only repeated eighth notes sound in the first two measures, and they give the beat to count by; the flute's theme begins in m. 3"
+  },
+  {
+   "measures": [
+    7,
+    8
+   ],
+   "decision": "cue Flute 1",
+   "reason": "the strings drop to pp and the flute's tune turns downward; nobody else has a melody"
+  },
+  {
+   "measures": [
+    12,
+    13
+   ],
+   "decision": "cue Flute 1 in place of Violin 1",
+   "reason": "the flute (with Clarinet 1) has the tune at letter 1, a run up to a long note; the violins only repeat eighth notes"
+  },
+  {
+   "measures": [
+    14,
+    15
+   ],
+   "decision": "cue Flute 1 in place of Violin 1",
+   "reason": "the flute repeats the run of letter 1 a step higher and leads into m. 16; the violins only repeat eighth notes"
+  },
+  {
+   "measures": [
+    19,
+    19
+   ],
+   "decision": "cue Flute 1",
+   "reason": "flute and oboe have a dotted figure that starts after a rest and runs down to the chord of m. 20"
+  },
+  {
+   "measures": [
+    22,
+    24
+   ],
+   "decision": "cue Bassoon 1 in place of Flute 1",
+   "reason": "the solo bassoon (with the piccolo) has the theme and runs up into m. 25; the flute repeats eighth notes"
+  },
+  {
+   "measures": [
+    25,
+    25
+   ],
+   "decision": "cue Bassoon 1",
+   "reason": "the bassoon (with the English Horn) ends the theme here with a figure of its own; the flute repeats eighth notes"
+  },
+  {
+   "measures": [
+    28,
+    29
+   ],
+   "decision": "cue Bass Clarinet in place of Flute 1",
+   "reason": "its solo, marked mf, carries the dotted figure through both measures; piccolo and oboe have one measure of it each and the flute only accompanies"
+  },
+  {
+   "measures": [
+    32,
+    33
+   ],
+   "decision": "cue Bassoon 1 in place of Viola",
+   "reason": "the solo bassoon has the theme at letter 3; the violas hold a chord"
+  },
+  {
+   "measures": [
+    34,
+    35
+   ],
+   "decision": "cue Bassoon 1 in place of the divided cellos",
+   "reason": "the bassoon (with Clarinet 1) repeats the theme higher; the cellos have a pizzicato pattern"
+  },
+  {
+   "measures": [
+    36,
+    37
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the first violins have the theme, mf, gracieux; its long note and dotted figure are known by their rhythm alone"
+  },
+  {
+   "measures": [
+    41,
+    42
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the solo oboe has the theme and ends it in m. 42; the strings around it repeat or hold notes"
+  },
+  {
+   "measures": [
+    44,
+    45
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the oboe (with Violin 1) has the phrase that climbs in three separate notes into letter 4"
+  },
+  {
+   "measures": [
+    54,
+    55
+   ],
+   "decision": "cue Clarinet 1",
+   "reason": "the triplet that opens the slow section begins here in both clarinets and bass clarinet"
+  },
+  {
+   "measures": [
+    56,
+    57
+   ],
+   "decision": "cue Bassoon 1 in place of Flute 1",
+   "reason": "the bassoon has the triplet motif, two measures long, that begins in m. 56; the flute only echoes three notes"
+  },
+  {
+   "measures": [
+    60,
+    61
+   ],
+   "decision": "cue Bassoon 1",
+   "reason": "the triplet motif of the slow section again, with its answer in the new tempo in m. 61; the upper winds hold a note through m. 60"
+  },
+  {
+   "measures": [
+    62,
+    63
+   ],
+   "decision": "cue Horn 1",
+   "reason": "the horn climbs in quarter notes through both measures, mf; the upper winds stop in m. 62"
+  },
+  {
+   "measures": [
+    68,
+    69
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the big tune begins at letter 6 in the solo violin and half the first violins"
+  },
+  {
+   "measures": [
+    73,
+    75
+   ],
+   "decision": "cue the solo cello in place of Violin 1 divisi",
+   "reason": "the cello has the tune without a break through all three measures; the divided violins stop in m. 74"
+  },
+  {
+   "measures": [
+    76,
+    77
+   ],
+   "decision": "cue the divided first violins (Vln. 1 div(2))",
+   "reason": "its two eighth notes and the dotted note after them are the only rhythm that stands out; the tune in English Horn and cello has quarter notes only"
+  },
+  {
+   "measures": [
+    80,
+    81
+   ],
+   "decision": "cue Trumpet 1",
+   "reason": "the trumpet, with violins, viola and solo cello, brings the tune down in quarter notes to letter 7, cresc.; the violins above it run in eighth notes"
+  },
+  {
+   "measures": [
+    82,
+    83
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the tutti at letter 7: all first violins have the big tune, ff"
+  },
+  {
+   "measures": [
+    89,
+    89
+   ],
+   "decision": "cue Horn 1",
+   "reason": "the solo horn, en dehors, climbs in three quarter notes to the note on which Horn 3 enters"
+  },
+  {
+   "measures": [
+    94,
+    95
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the oboes have the triplet call in m. 94 and the run into letter 8"
+  },
+  {
+   "measures": [
+    98,
+    99
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the oboe brings the theme, gai, two measures after letter 8; before it only the flutes' accompaniment sounds"
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "decision": "cue Bassoon 1 in place of Clarinet 1",
+   "reason": "the solo bassoon has the theme; the clarinets have taken over the flutes' repeated notes"
+  },
+  {
+   "measures": [
+    107,
+    107
+   ],
+   "decision": "cue Horn 1 in place of Oboe 1",
+   "reason": "a call of one measure goes through flute (m. 104), trumpet, clarinet and horn, and the horn's is the last; the oboe repeats one note"
+  },
+  {
+   "measures": [
+    113,
+    114
+   ],
+   "decision": "cue the solo violin",
+   "reason": "its tune opens letter 9; all others hold notes or accompany"
+  },
+  {
+   "measures": [
+    121,
+    122
+   ],
+   "decision": "cue the solo violin",
+   "reason": "the solo returns after the second violins' answer; all others hold notes or accompany"
+  },
+  {
+   "measures": [
+    123,
+    124
+   ],
+   "decision": "cue the solo violin",
+   "reason": "its triplets, mf, are the only place where the solo changes its figure"
+  },
+  {
+   "measures": [
+    129,
+    130
+   ],
+   "decision": "cue Flute 1 in place of Piccolo",
+   "reason": "the flutes bring the first theme back at letter 10; the piccolo has a slow scale, ppp"
+  },
+  {
+   "measures": [
+    138,
+    139
+   ],
+   "decision": "cue Oboe 1",
+   "reason": "the oboe is marked solo, mf; flute and bassoon answer it pp"
+  },
+  {
+   "measures": [
+    141,
+    141
+   ],
+   "decision": "cue Oboe 1 in place of Flute 1",
+   "reason": "the oboe, f, moves down through the measure; the flute lands on a long note"
+  },
+  {
+   "measures": [
+    144,
+    145
+   ],
+   "decision": "cue Flute 1",
+   "reason": "the flute has the new tune of letter 11, doux et chanté; the clarinet repeats eighth notes"
+  },
+  {
+   "measures": [
+    146,
+    147
+   ],
+   "decision": "cue Flute 1 in place of Clarinet 1",
+   "reason": "the flute holds a note and runs up into m. 148; the clarinet repeats eighth notes"
+  },
+  {
+   "measures": [
+    150,
+    151
+   ],
+   "decision": "cue Flute 1",
+   "reason": "the flute ends its tune with a phrase that falls to m. 152, where the first violins take the tune over"
+  },
+  {
+   "measures": [
+    152,
+    153
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the first violins take the tune on the G string, mf"
+  },
+  {
+   "measures": [
+    157,
+    158
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the first violins have the end of the tune, soutenu, in the ritardando; flutes and harp only answer after the beat"
+  },
+  {
+   "measures": [
+    159,
+    160
+   ],
+   "decision": "cue Violin 1",
+   "reason": "the run up at the end of the ritardando lands on letter 12"
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "decision": "cue Horn 1 in place of Viola",
+   "reason": "Horn 1 has the first theme, mf, in both measures; the violas repeat eighth notes"
+  },
+  {
+   "measures": [
+    166,
+    167
+   ],
+   "decision": "cue Violin 2 in place of Violin 1",
+   "reason": "the second violins have the figure that passes through the orchestra, a long note and a run; the first violins repeat eighth notes"
+  },
+  {
+   "measures": [
+    173,
+    173
+   ],
+   "decision": "cue Bassoon 1 in place of Viola",
+   "reason": "the bassoons have the run that lands in m. 174; the violas repeat eighth notes"
+  },
+  {
+   "measures": [
+    180,
+    181
+   ],
+   "decision": "cue Violin 1 in place of Flute 1",
+   "reason": "the first violins have the dotted figure that leads down into m. 182; the flute has single eighth notes"
+  },
+  {
+   "measures": [
+    188,
+    189
+   ],
+   "decision": "cue Violin 1 in place of Flute 1",
+   "reason": "all violins and violas have the dotted figure that leads into m. 190; the flute has single eighth notes"
+  },
+  {
+   "measures": [
+    194,
+    195
+   ],
+   "decision": "cue Flute 1 in place of Piccolo",
+   "reason": "all the high winds have the run in m. 194 and land in m. 195; the piccolo has three trills"
+  },
+  {
+   "measures": [
+    205,
+    206
+   ],
+   "decision": "cue Violin 1 in place of Piccolo",
+   "reason": "the strings run up two octaves to the last high E; the piccolo has only that E"
+  },
+  {
+   "measures": [
+    12,
+    13
+   ],
+   "part": "landmarks",
+   "decision": "mm. 12-13",
+   "reason": "letter 1: the flute's tune begins"
+  },
+  {
+   "measures": [
+    22,
+    23
+   ],
+   "part": "landmarks",
+   "decision": "mm. 22-23",
+   "reason": "letter 2: the theme begins in bassoon and piccolo"
+  },
+  {
+   "measures": [
+    32,
+    33
+   ],
+   "part": "landmarks",
+   "decision": "mm. 32-33",
+   "reason": "letter 3: the bassoon begins the theme alone"
+  },
+  {
+   "measures": [
+    44,
+    45
+   ],
+   "part": "landmarks",
+   "decision": "mm. 44-45",
+   "reason": "the climb into letter 4 and Très décidé"
+  },
+  {
+   "measures": [
+    54,
+    55
+   ],
+   "part": "landmarks",
+   "decision": "mm. 54-55",
+   "reason": "letter 5: the motif of the slow section begins; in place of mm. 52-53, the end of the section before"
+  },
+  {
+   "measures": [
+    62,
+    63
+   ],
+   "part": "landmarks",
+   "decision": "mm. 62-63",
+   "reason": "the horn's climb is the strongest line before Un peu serré"
+  },
+  {
+   "measures": [
+    68,
+    69
+   ],
+   "part": "landmarks",
+   "decision": "mm. 68-69",
+   "reason": "letter 6: the big tune begins; in place of mm. 66-67, which are its upbeat"
+  },
+  {
+   "measures": [
+    82,
+    83
+   ],
+   "part": "landmarks",
+   "decision": "mm. 82-83",
+   "reason": "letter 7: the tutti with the big tune, ff"
+  },
+  {
+   "measures": [
+    94,
+    95
+   ],
+   "part": "landmarks",
+   "decision": "mm. 94-95",
+   "reason": "the triplet call and the run into letter 8"
+  },
+  {
+   "measures": [
+    98,
+    99
+   ],
+   "part": "landmarks",
+   "decision": "mm. 98-99",
+   "reason": "the oboe begins the theme; in place of mm. 96-97, where only the accompaniment sounds"
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "part": "landmarks",
+   "decision": "mm. 101-102",
+   "reason": "the bassoon takes the theme over"
+  },
+  {
+   "measures": [
+    107,
+    107
+   ],
+   "part": "landmarks",
+   "decision": "m. 107",
+   "reason": "the last of four calls of one measure each"
+  },
+  {
+   "measures": [
+    113,
+    114
+   ],
+   "part": "landmarks",
+   "decision": "mm. 113-114",
+   "reason": "letter 9: the solo violin begins; in place of mm. 111-112, an accompaniment"
+  },
+  {
+   "measures": [
+    123,
+    124
+   ],
+   "part": "landmarks",
+   "decision": "mm. 123-124",
+   "reason": "the solo violin's triplets, heard only once"
+  },
+  {
+   "measures": [
+    129,
+    130
+   ],
+   "part": "landmarks",
+   "decision": "mm. 129-130",
+   "reason": "letter 10: the first theme returns; in place of mm. 127-128, the end of the viola's phrase"
+  },
+  {
+   "measures": [
+    138,
+    139
+   ],
+   "part": "landmarks",
+   "decision": "mm. 138-139",
+   "reason": "the oboe solo begins; in place of mm. 141-142, its end"
+  },
+  {
+   "measures": [
+    144,
+    145
+   ],
+   "part": "landmarks",
+   "decision": "mm. 144-145",
+   "reason": "letter 11: a new tune in a new tempo"
+  },
+  {
+   "measures": [
+    152,
+    153
+   ],
+   "part": "landmarks",
+   "decision": "mm. 152-153",
+   "reason": "the first violins take over the tune of letter 11"
+  },
+  {
+   "measures": [
+    159,
+    160
+   ],
+   "part": "landmarks",
+   "decision": "mm. 159-160",
+   "reason": "the run into letter 12; in place of mm. 158-159, where the cue would only have held notes"
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "part": "landmarks",
+   "decision": "mm. 164-165",
+   "reason": "Horn 1 brings the first theme"
+  },
+  {
+   "measures": [
+    176,
+    177
+   ],
+   "part": "landmarks",
+   "decision": "mm. 176-177",
+   "reason": "letter 13: the tutti, ff, with the first theme"
+  },
+  {
+   "measures": [
+    192,
+    193
+   ],
+   "part": "landmarks",
+   "decision": "mm. 192-193",
+   "reason": "letter 14: the winds' run begins"
+  },
+  {
+   "measures": [
+    23,
+    24
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "one measure of the theme would not show which repetition it is; m. 24 is the one that runs up into the entrance"
+  },
+  {
+   "measures": [
+    41,
+    42
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "m. 42 alone is the end of a phrase that begins in m. 41"
+  },
+  {
+   "measures": [
+    73,
+    74
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the tune moves in quarter notes, and one measure of it says too little; the English Horn joins the cello in m. 76"
+  },
+  {
+   "measures": [
+    98,
+    99
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "landmarks at mm. 98-99 and 107",
+   "reason": "they divide the longest rest of the part (mm. 90-160), so that no more than nine measures pass without a cue"
+  },
+  {
+   "measures": [
+    160,
+    160
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "entrance cue of one measure, from Oboe 1, where the other parts have Violin 1 in mm. 159-160",
+   "reason": "the oboe has the six repeated notes that the English Horn answers in m. 161"
+  },
+  {
+   "measures": [
+    166,
+    167
+   ],
+   "part": "English Horn",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "the figure that the English Horn takes over in m. 168 begins in m. 166"
+  },
+  {
+   "measures": [
+    7,
+    8
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "landmark on mm. 7-8 in place of mm. 10-11",
+   "reason": "the first rest is fifteen measures long; m. 11 has nothing but the end of a note"
+  },
+  {
+   "measures": [
+    14,
+    15
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 15 alone is the end of a phrase that begins in m. 14"
+  },
+  {
+   "measures": [
+    28,
+    29
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the figure runs through both measures; its beginning in m. 28, after a rest, is what sets it apart"
+  },
+  {
+   "measures": [
+    34,
+    35
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 35 alone is a held note; the phrase begins in m. 34"
+  },
+  {
+   "measures": [
+    60,
+    61
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the triplet is in m. 60, and m. 61 brings the new meter and tempo"
+  },
+  {
+   "measures": [
+    73,
+    74
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the tune moves in quarter notes, and one measure of it says too little"
+  },
+  {
+   "measures": [
+    89,
+    89
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "the rest is short, and the three notes lead straight to the entrance"
+  },
+  {
+   "measures": [
+    121,
+    122
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "after six measures of rest the solo returns in m. 121; two measures are kinder in a slow, quiet passage"
+  },
+  {
+   "measures": [
+    146,
+    147
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "m. 146 is where the note begins from which the flute runs up in m. 147"
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "part": "F Horn 3",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "Horn 1 plays the theme twice; Horn 3 enters after the second time"
+  },
+  {
+   "measures": [
+    80,
+    81
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "it is the first entrance, after 81 measures of rest"
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "landmarks at mm. 94-95, 101-102, 107, 113-114, 123-124 and on to m. 165",
+   "reason": "the second long rest is 89 measures; no more than ten pass without a cue"
+  },
+  {
+   "measures": [
+    164,
+    165
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "no cue on mm. 159-160",
+   "reason": "mm. 164-165 bring the theme, and letter 12 already divides the ten measures before it"
+  },
+  {
+   "measures": [
+    173,
+    173
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of one measure in place of two",
+   "reason": "the bassoons' run begins on the downbeat and lands on the Tuba's first beat"
+  },
+  {
+   "measures": [
+    180,
+    181
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the dotted figure begins in m. 180"
+  },
+  {
+   "measures": [
+    188,
+    189
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the dotted figure begins in m. 188"
+  },
+  {
+   "measures": [
+    194,
+    195
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 195 alone is the end of the winds' run that begins in m. 194"
+  },
+  {
+   "measures": [
+    205,
+    206
+   ],
+   "part": "Tuba",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "in m. 206 the strings have one short note; the run up to it is in m. 205"
+  },
+  {
+   "measures": [
+    7,
+    8
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "landmark on mm. 7-8 in place of mm. 10-11",
+   "reason": "the first rest is fifteen measures long; m. 11 has nothing but the end of a note"
+  },
+  {
+   "measures": [
+    14,
+    15
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 15 alone is the end of a phrase that begins in m. 14"
+  },
+  {
+   "measures": [
+    19,
+    19
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "three measures of rest, and the figure begins and ends in m. 19"
+  },
+  {
+   "measures": [
+    25,
+    25
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "three measures of rest, and the figure begins on the downbeat"
+  },
+  {
+   "measures": [
+    28,
+    29
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "the figure runs through both measures; its beginning in m. 28, after a rest, is what sets it apart"
+  },
+  {
+   "measures": [
+    36,
+    37
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "landmark added",
+   "reason": "without it mm. 32-43 would be twelve measures without a cue"
+  },
+  {
+   "measures": [
+    44,
+    45
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "m. 45 has only three separate notes; the phrase begins in m. 44"
+  },
+  {
+   "measures": [
+    56,
+    57
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "the triplet motif begins in m. 56"
+  },
+  {
+   "measures": [
+    68,
+    69
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "landmarks at mm. 68-69 and 82-83",
+   "reason": "letters 6 and 7 each begin with the big tune, the easiest thing to hear in the longest rest of the part (mm. 60-94)"
+  },
+  {
+   "measures": [
+    76,
+    77
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "landmark added",
+   "reason": "without it mm. 70-81 would be twelve measures without a cue, inside a rest of 35"
+  },
+  {
+   "measures": [
+    93,
+    94
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures, from Horn 1, where the Tuba has Oboe 1 in mm. 94-95",
+   "reason": "the horn begins the triplet call that oboes and trumpet repeat, each a measure later, and it has both measures"
+  },
+  {
+   "measures": [
+    101,
+    102
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the bassoon plays the theme twice; the roll enters on the third beat after it"
+  },
+  {
+   "measures": [
+    121,
+    121
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "three measures of rest, and the solo begins on the downbeat"
+  },
+  {
+   "measures": [
+    138,
+    139
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "landmarks at mm. 138-139 and 150-151 in place of mm. 144-145 and 152-153",
+   "reason": "on one line a cue is only a rhythm: these two have one, the others are quarter and half notes. Letter 10 divides the eleven measures before m. 138"
+  },
+  {
+   "measures": [
+    157,
+    158
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "m. 157 is a held note, but the quarter notes of m. 158 count out the end of the ritardando"
+  },
+  {
+   "measures": [
+    166,
+    167
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the figure is a long note and a run in m. 166 and its landing in m. 167"
+  },
+  {
+   "measures": [
+    180,
+    181
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the dotted figure begins in m. 180"
+  },
+  {
+   "measures": [
+    188,
+    189
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the dotted figure begins in m. 188"
+  },
+  {
+   "measures": [
+    194,
+    195
+   ],
+   "part": "Percussionist 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 195 alone is the end of the winds' run that begins in m. 194"
+  },
+  {
+   "measures": [
+    1,
+    16
+   ],
+   "part": "Percussionist 1",
+   "about": "text_remove",
+   "decision": "\"baguette d’éponges\" is printed with the cymbal's first entrance in m. 16, not over the rest in m. 1",
+   "reason": "it is the beater for the cymbal, and the player needs it there; it is not in the list of instruments, as you said"
+  },
+  {
+   "measures": [
+    188,
+    189
+   ],
+   "part": "Percussionist 1",
+   "about": "adjust",
+   "decision": "the name of the cued instrument stands above the line",
+   "reason": "below it the name runs into the rest under the cue"
+  },
+  {
+   "measures": [
+    74,
+    75
+   ],
+   "part": "Celesta",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "it ends the first long rest, and the tune moves in quarter notes"
+  },
+  {
+   "measures": [
+    74,
+    75
+   ],
+   "part": "Celesta",
+   "about": "adjust",
+   "decision": "the solo cello's cue goes on the upper staff in place of the lower",
+   "reason": "on the lower staff it needs three ledger lines and its label runs into the upper staff; on the upper staff it lies inside the five lines at its own pitch"
+  },
+  {
+   "measures": [
+    81,
+    81
+   ],
+   "part": "Celesta",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "three measures of rest, and the three notes come down to letter 7"
+  },
+  {
+   "measures": [
+    113,
+    114
+   ],
+   "part": "Celesta",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the solo violin's tune begins at letter 9 and is two measures long"
+  },
+  {
+   "measures": [
+    34,
+    35
+   ],
+   "part": "Violin 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "m. 35 alone is a held note; the phrase begins in m. 34"
+  },
+  {
+   "measures": [
+    56,
+    57
+   ],
+   "part": "Violin 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures in place of one",
+   "reason": "the triplet motif begins in m. 56"
+  },
+  {
+   "measures": [
+    101,
+    107
+   ],
+   "part": "Violin 1",
+   "about": "cues",
+   "decision": "entrance cue of one measure (m. 107) in place of two, and a landmark on mm. 101-102",
+   "reason": "the horn's call is complete in one measure; the bassoon's theme divides the ten measures before it"
+  },
+  {
+   "measures": [
+    141,
+    141
+   ],
+   "part": "Violin 1",
+   "about": "cues",
+   "decision": "entrance cue of one measure",
+   "reason": "three measures of rest, and the line moves through the whole measure"
+  },
+  {
+   "measures": [
+    150,
+    151
+   ],
+   "part": "Violin 1",
+   "about": "cues",
+   "decision": "entrance cue of two measures",
+   "reason": "the phrase that leads into the violins' tune begins in m. 150"
+  },
+  {
+   "measures": [
+    165,
+    166
+   ],
+   "part": "Violin 1",
+   "about": "text_shift",
+   "decision": "\"Div.\" printed at m. 166 in place of the end of m. 165",
+   "reason": "the score has it over the last rest of m. 165; the double notes it is meant for begin in m. 166"
+  },
+  {
+   "part": "text_remove",
+   "text": "rit.",
+   "measures": [
+    66,
+    66
+   ],
+   "decision": "stays in the parts that rest there",
+   "reason": "It leads to \"a tempo\" at letter 6, and a player who counts measures needs to know that they grow longer"
+  },
+  {
+   "part": "text_remove",
+   "text": "rit.",
+   "measures": [
+    112,
+    112
+   ],
+   "decision": "stays in the parts that rest there",
+   "reason": "It leads to the new tempo at letter 9, and a player who counts measures needs to know that they grow longer"
+  },
+  {
+   "part": "text_remove",
+   "text": "rit.",
+   "measures": [
+    127,
+    127
+   ],
+   "decision": "stays in the parts that rest there",
+   "reason": "It leads to \"a tempo\" at letter 10, and a player who counts measures needs to know that they grow longer"
+  },
+  {
+   "part": "text_remove",
+   "text": "rit.",
+   "measures": [
+    156,
+    156
+   ],
+   "decision": "stays in the parts that rest there",
+   "reason": "It leads to \"a tempo\" at letter 12, and a player who counts measures needs to know that they grow longer"
+  }
+ ],
+ "rehearsal_marks": [],
+ "general_pauses": [],
+ "measures_counted_as_one": 1,
+ "paper": "10x13",
+ "only": [
+  "English Horn",
+  "F Horn 3",
+  "Tuba",
+  "Percussionist 1",
+  "Celesta",
+  "Violin 1"
+ ],
+ "metronome_in_brackets": "leave out",
+ "dynamics_add": {
+  "Violin 2": [
+   [
+    20,
+    2.0,
+    "sf"
+   ]
+  ],
+  "Oboe 2": [
+   [
+    30,
+    2.0,
+    "mf"
+   ]
+  ]
+ },
+ "hairpin_shift": {
+  "Flute 2": [
+   [
+    59,
+    2.0,
+    "stop",
+    59,
+    2.5
+   ]
+  ],
+  "Oboe 1": [
+   [
+    9,
+    2.0,
+    "stop",
+    9,
+    2.5
+   ]
+  ],
+  "Oboe 2": [
+   [
+    9,
+    2.0,
+    "stop",
+    9,
+    2.5
+   ]
+  ],
+  "Violin 1": [
+   [
+    28,
+    2.0,
+    "start",
+    29,
+    0.0
+   ]
+  ]
+ },
+ "text_shift": {
+  "Violin 1": [
+   [
+    165,
+    "Div.",
+    166,
+    0
+   ]
+  ]
+ },
+ "checked_against": "the score PDF, by the survey's comparison and by eye",
+ "seen": [
+  {
+   "part": "English Horn",
+   "measures": [
+    25,
+    25
+   ],
+   "text": "The first entrance has no dynamic, in the score either."
+  },
+  {
+   "part": "English Horn",
+   "measures": [
+    48,
+    48
+   ],
+   "text": "The trill stands over a moving line, as in the score. Bassoons and cellos have the same line without it, and Oboe 2 has a trill on the same first note: it may belong to the oboe alone."
+  },
+  {
+   "part": "F Horn 3",
+   "text": "The part has no key signature, as Horn 1 in the score; Horns 2 and 4 have one sharp."
+  },
+  {
+   "part": "Tuba",
+   "measures": [
+    182,
+    182
+   ],
+   "text": "p and mf stand under one held note, as in the score."
+  },
+  {
+   "part": "Tuba",
+   "measures": [
+    190,
+    190
+   ],
+   "text": "The p stands a beat after the entrance, as in the score."
+  },
+  {
+   "part": "Percussionist 1",
+   "measures": [
+    46,
+    106
+   ],
+   "text": "In mm. 46, 48, 103 and 105 two rolls stand at once, for tambourine and castanets. The score does not say which is which."
+  },
+  {
+   "part": "Celesta",
+   "measures": [
+    1,
+    1
+   ],
+   "text": "p and pp of the first measure stand at two heights: the words \"léger, gai\" lie between them."
+  },
+  {
+   "part": "Violin 1",
+   "measures": [
+    91,
+    92
+   ],
+   "text": "The page turn after page 2 has two measures of rest, about three seconds. No better place was found."
+  }
+ ],
+ "ask": [
+  {
+   "text": "Which paper are the parts printed on?",
+   "proposal": "10 x 13 in"
+  },
+  {
+   "text": "What does the first percussionist play, and what is the part called? The score gives staves, not players. Cymbal and Tambourine never play together; the Triangle overlaps with both. The Tambourine staff is headed \"petit tambourine et castagnettes\" and has two rolls at once in mm. 46, 48, 103 and 105, which may be more than one player can do.",
+   "proposal": "\"Percussion 1\" plays everything on the Cymbal and Tambourine staves, castanets included; the Triangle belongs to a second player"
+  },
+  {
+   "text": "Do the names stay as the score has them? The horn is \"F Horn 3\" (not \"Horn 3 in F\"), and the divided violins are named \"Vln Solo.\", \"Vln. 1 div(2)\" and \"Vln. 1 div(3)\" beside their staves.",
+   "proposal": "yes, as in the score",
+   "places": [
+    [
+     "Violin 1",
+     68,
+     74
+    ],
+    [
+     "Violin 1",
+     113,
+     119
+    ]
+   ]
+  },
+  {
+   "text": "The score has 20 metronome marks in square brackets (136 at m. 16, 140 at m. 20 and so on). Do the players get them? And does the Celesta keep the remark \"[Spread chords, all tied]\"?",
+   "proposal": "the metronome marks are left out, the remark stays",
+   "places": [
+    [
+     "Celesta",
+     82
+    ]
+   ]
+  },
+  {
+   "text": "Are these marks right? The English Horn has a trill over a moving line in m. 48, which bassoons and cellos play without one, and no dynamic at its first entrance in m. 25. The Tuba has p and mf under one held note in m. 182, and in m. 190 its p comes a beat after the entrance. The Celesta has p on the first beat and pp on the third in m. 1.",
+   "proposal": "print them as the score has them",
+   "places": [
+    [
+     "English Horn",
+     25
+    ],
+    [
+     "English Horn",
+     48
+    ],
+    [
+     "Tuba",
+     182
+    ],
+    [
+     "Tuba",
+     190
+    ],
+    [
+     "Celesta",
+     1
+    ]
+   ]
+  },
+  {
+   "text": "Violin 1 has F sharp and G together in m. 21, and the upper pair cannot be played by one violin. Is this divisi?",
+   "proposal": "yes, \"div.\" is printed there",
+   "places": [
+    [
+     "Violin 1",
+     21
+    ]
+   ]
+  },
+  {
+   "text": "Are these the right cues? They are the three I am least sure of: the bass clarinet's solo for Horn 3 (piccolo and oboe share the same figure higher up), one measure of Horn 1 for Violin 1, and one measure of bassoon for the Tuba.",
+   "proposal": "yes",
+   "places": [
+    [
+     "F Horn 3",
+     28,
+     29
+    ],
+    [
+     "Violin 1",
+     107
+    ],
+    [
+     "Tuba",
+     173
+    ]
+   ]
+  }
+ ],
+ "answered": "partly",
+ "answer": "B. I answer what matters. The rest as you propose.\n\n- Only the six parts I named. Paper: 10 x 13 inches, single sheets side by side.\n- There are two percussionists. The first plays the staves Cymbal and Tambourine, as one part. The second plays the Triangle; I do not need that part now. Call them \"Percussionist 1\" and \"Percussionist 2\".\n- The castanets named over the tambourine staff in m. 1 belong to the first percussionist: put them in his list of instruments. \"baguette d'éponges\" is a beater, not an instrument.\n- The title once, \"D'un matin de printemps\", with no second line under it. There is no soloist.\n- One part for each string section, with the staves the score gives it.\n- Notes one player cannot play together: as the score has them.\n- The metronome marks in square brackets are left out.\n- Where the PDF of the score and the file differ, follow the PDF.\n- The cues are yours to decide: where they stand, how long they are, which instrument they show. Write down the reasons.",
+ "delegated": {
+  "cues": "The cues are yours to decide: where they stand, how long they are, which instrument they show. Write down the reasons."
+ },
+ "played_together": "as the score has them"
+}

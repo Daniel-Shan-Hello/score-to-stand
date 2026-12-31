@@ -1,0 +1,55 @@
+{
+ "_about": "Text placement for house-style.mss, read by scripts/place_text.py. All numbers in staff spaces.",
+ "cue_label": {
+  "below": 4.5,
+  "above": 2.0,
+  "min_distance": 1.0
+ },
+ "hairpin_above_dynamic_baseline": 0.46,
+ "line_below_dynamic_baseline": 0.116,
+ "tempo_above_letter": 4.2,
+ "gap_between_texts": 1.5,
+ "gap_after_letter": 1.0,
+ "letter_at_system_start": -0.5,
+ "gap_after_letter_at_system_start": 3.0,
+ "tempo_at_system_start": 3.25,
+ "align": {
+  "limit": 4.0,
+  "tolerance": 0.03,
+  "rounds": 8
+ },
+ "two_staves": {
+  "_about": "A part on two staves (harp, piano): style values that replace those of house-style.mss, in staff spaces. Measured on the hand-made Harp part: 8 between the two staves, 15 to 20 between systems, a number over each staff of a multi-measure rest. staffTextMusicalSymbolSize is the size of the symbols of a harp's pedal diagram (in points): 36 makes the diagram 73 pt wide, which is its width in the hand-made part on this page size.",
+  "style": {
+   "akkoladeDistance": 8,
+   "maxAkkoladeDistance": 8,
+   "minSystemDistance": 14,
+   "maxSystemDistance": 22,
+   "minSystemSpread": 14,
+   "maxSystemSpread": 22,
+   "mmRestBetweenStaves": 0,
+   "staffTextMusicalSymbolSize": 36
+  }
+ },
+ "section": {
+  "_about": "A part made of several staves of a string section (a solo staff, staves for a divided passage), which are shown only in the systems where they have notes: style values that replace those of house-style.mss, in staff spaces. 8 between two staves of a system, as in a part on two staves; the systems stand as those of a part on one staff (a default). A number over each staff of a multi-measure rest, as in the composer's hand-made first violin part.",
+  "style": {
+   "akkoladeDistance": 8,
+   "maxAkkoladeDistance": 8,
+   "staffDistance": 8,
+   "minStaffSpread": 8,
+   "maxStaffSpread": 8,
+   "mmRestBetweenStaves": 0
+  }
+ },
+ "one_line": {
+  "_about": "A percussion part on a staff of one line: style values that replace those of house-style.mss, in staff spaces. MuseScore gives a one-line staff no height, so its systems would stand four staff spaces closer than those of a five-line part; the distances between systems are four larger.",
+  "style": {
+   "minSystemDistance": 22,
+   "maxSystemDistance": 32,
+   "minSystemSpread": 22,
+   "maxSystemSpread": 32
+  }
+ },
+ "tempo_above_text": 3.1
+}
