@@ -44,10 +44,10 @@ If it hands you finished parts without asking anything, it has not followed the 
 
 **To keep the skill in your app** instead of attaching it each time, upload the same file once, or its [zip](https://github.com/Daniel-Shan-Hello/score-to-stand/releases/latest/download/score-to-stand.zip) if the app asks for one ([Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)). It does not update itself. The first page of every draft names its version; for a newer one, download the file again and upload it in place of the old one.
 
-**Claude Code**: copy the folder into your skills and ask in the same way. It uses the MuseScore 4 on your computer.
+**Claude Code, Codex and other coding agents**: install it with one line, and ask in the same way. It uses the MuseScore 4 on your computer. `npx skills update` brings the newest version.
 
 ```bash
-mkdir -p ~/.claude/skills && cp -r skills/score-to-stand ~/.claude/skills/
+npx skills add Daniel-Shan-Hello/score-to-stand
 ```
 
 **An app without skills**: take [the same package as a zip](https://github.com/Daniel-Shan-Hello/score-to-stand/releases/latest/download/score-to-stand.zip), unpack it, upload the folder, and begin with: *All files of the skill are in the folder score-to-stand. Read its SKILL.md completely, then work by it.*
@@ -72,7 +72,18 @@ flowchart LR
 
 All decisions about a piece live in one file, `piece.json`. The parts are made from it, so a correction is a change in that file and never a change on a page. A part whose plan stays the same is not made again.
 
-## How far you can trust it
+## How well it works
+
+**Time**, from the first message to the finished zip, timed by the author in December 2026 with earlier versions:
+
+| | Claude Opus 5.5 / 5.6 | GPT Astra 6.3 | Gemini Neon |
+|---|---|---|---|
+| 6 parts of an orchestral piece | 44 min | 22 min | 31 min |
+| 8 parts of a wind octet | 52 min | 20 min | 26 min |
+
+By hand, one part takes the author about one to two hours. Most of the AI's time runs without you: your share is to answer its questions once and to look through the parts. The slowest run so far took a tester two hours, for the five parts of a quintet; its main cause, waiting for MuseScore, has since been repaired.
+
+**Quality**, and how far you can trust it:
 
 | | How it is checked | Where it stands |
 |---|---|---|
