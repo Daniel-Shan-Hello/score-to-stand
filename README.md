@@ -95,11 +95,11 @@ Not tested yet: a whole orchestra's parts made by an AI in one chat. The most so
 
 ## Running the scripts yourself
 
-Needs Python 3.8 or later, poppler (`pdftoppm`, `pdftocairo`) and a MuseScore 4 that starts without a window. On Linux: [`rendering-musescore.md`](skills/score-to-stand/references/rendering-musescore.md), first section.
+Needs Python 3.8 or later, poppler (`pdftoppm`, `pdftocairo`) and a MuseScore 4 that starts without a window. On Linux: [`rendering-musescore.md`](plugin/skills/score-to-stand/references/rendering-musescore.md), first section.
 
 ```bash
 pip install pdfplumber reportlab pypdf
-S=skills/score-to-stand
+S=plugin/skills/score-to-stand
 E=examples/matin-de-printemps
 MSCORE="xvfb-run -a /path/to/squashfs-root/AppRun"
 
@@ -115,11 +115,11 @@ python3 $S/scripts/make_parts.py $E/input/score.musicxml job/piece.json job \
     --style $S/styles/house-style.mss --mscore "$MSCORE" --only "Tuba"
 ```
 
-Six parts of the example take three to four minutes on two processors. What each script does: [`scripts/README.md`](skills/score-to-stand/scripts/README.md).
+Six parts of the example take three to four minutes on two processors. What each script does: [`scripts/README.md`](plugin/skills/score-to-stand/scripts/README.md).
 
 ## Making it yours
 
-The house style was laid down by the author of this skill, who is a composer himself, after the way he engraves his own parts. [`house-style.md`](skills/score-to-stand/references/house-style.md) holds every rule and says where it comes from: `[stated]` by him, `[measured]` on parts he made by hand, or `[default]`, a guess you should feel free to change.
+The house style was laid down by the author of this skill, who is a composer himself, after the way he engraves his own parts. [`house-style.md`](plugin/skills/score-to-stand/references/house-style.md) holds every rule and says where it comes from: `[stated]` by him, `[measured]` on parts he made by hand, or `[default]`, a guess you should feel free to change.
 
 If you would rather have your own style:
 
@@ -134,16 +134,17 @@ If you would rather have your own style:
 - Slurs, octave signs, ties and rests are not compared with the score PDF.
 - A percussion part that begins on a pitched instrument has not been tried.
 
-The full list is in [`SKILL.md`](skills/score-to-stand/SKILL.md), "What is not supported".
+The full list is in [`SKILL.md`](plugin/skills/score-to-stand/SKILL.md), "What is not supported".
 
 ## What is in this repository
 
 ```
-skills/score-to-stand/     the skill: this folder is all an AI needs
-    SKILL.md                 the seven steps, from the score to the zip
-    references/              the rules: cues, house style, special cases, MuseScore
-    scripts/                 the pipeline
-    styles/                  MuseScore style and distances for text
+plugin/                      the plugin for the Claude directory: what people install
+    skills/score-to-stand/   the skill: this folder is all an AI needs
+        SKILL.md             the seven steps, from the score to the zip
+        references/          the rules: cues, house style, special cases, MuseScore
+        scripts/             the pipeline
+        styles/              MuseScore style and distances for text
 examples/                    one piece, from the score to the finished parts
 tools/pack.sh                makes the package for a release (.skill, and the same as .zip)
 ```

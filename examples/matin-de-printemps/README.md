@@ -16,8 +16,8 @@ To make the parts again:
 
 ```bash
 mkdir -p job && cp examples/matin-de-printemps/piece.json job/piece.json
-python3 skills/score-to-stand/scripts/make_parts.py examples/matin-de-printemps/input/score.musicxml job/piece.json job \
-    --style skills/score-to-stand/styles/house-style.mss --mscore "$MSCORE"
+python3 plugin/skills/score-to-stand/scripts/make_parts.py examples/matin-de-printemps/input/score.musicxml job/piece.json job \
+    --style plugin/skills/score-to-stand/styles/house-style.mss --mscore "$MSCORE"
 ```
 
 The score is a CC0 transcription from the [Hauptstimme corpus](https://github.com/MarkGotham/Hauptstimme), without the annotations of that corpus (its footer still names their license).

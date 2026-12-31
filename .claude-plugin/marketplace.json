@@ -1,0 +1,12 @@
+{
+  "name": "score-to-stand",
+  "description": "Orchestral parts from a full score.",
+  "owner": { "name": "Yuyang (Daniel) Shan", "url": "https://danielshan.com" },
+  "plugins": [
+    {
+      "name": "score-to-stand",
+      "source": "./plugin",
+      "description": "Make the orchestral parts of your piece from its full score."
+    }
+  ]
+}
