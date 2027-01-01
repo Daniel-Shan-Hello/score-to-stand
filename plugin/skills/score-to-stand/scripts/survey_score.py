@@ -397,6 +397,9 @@ def part_infos(root):
                     unpitched=bool(notes) and all(n.find("unpitched") is not None for n in notes),
                     measures_with_notes=sum(1 for m in part.findall("measure") if any(n.find("rest") is None for n in m.findall("note"))))
         info["strings"] = string_kind(sp, info["name"], info["abbreviation"])
+        shown = name_as_shown(sp, info["name"])
+        if shown != info["name"]:
+            info["shown"] = shown                   # "B\u266d Clarinet 1" on the page, "Bb Clarinet 1" in the name of the file
         lines = [l.strip() for l in html.unescape(sp.findtext("part-name") or "").split("\n") if l.strip()]
         if len(lines) > 1 and (lines[0].startswith("in ") or sum(1 for l in lines if re.match(r"in\s", l)) > 1):
             info["name_lines"] = lines              # "in Fa / Corni / in Si♭": one label for two staves
@@ -487,11 +490,45 @@ def fewest_players(pairs):
     return players
 
 
+TITLE_HEIGHT = 100              # tenths above the staff from which a text over the first measure belongs to the title
+
+
+def title_words(root):
+    """Staff texts that are lines of the title: over the first measure, so far above their staff that they stand
+    beside the title ("Movement I", the name of the work) or the same as a line of it; and the composer's name
+    wherever it is set as staff text. [dict(part_id, measure, text)]. A tempo mark is none, wherever it stands."""
+    out, block = [], {k: squash(v) for k, v in make_part.title_block(root).items() if v}
+    for part in root.findall("part"):
+        for i, m in enumerate(part.findall("measure")):
+            for d in m.findall("direction"):
+                words = d.findall("direction-type/words")
+                if not words or d.find("direction-type/metronome") is not None or (d.find("sound") is not None and d.find("sound").get("tempo")):
+                    continue
+                text = squash(make_part.words_text(d))
+                high = all(float(w.get("default-y") or 0) + float(w.get("relative-y") or 0) >= TITLE_HEIGHT for w in words)
+                if text == block.get("composer") or i == 0 and (high or text in block.values()):
+                    out.append(dict(part_id=part.get("id"), measure=int(m.get("number")) if (m.get("number") or "").isdigit() else i + 1, text=make_part.words_text(d)))
+    return out
+
+
+def name_as_shown(sp, name):
+    """The name of a staff as the page of the score shows it: with the flat or sharp the program writes apart from
+    the plain name (<part-name-display>; MuseScore for every "B\u266d Clarinet"), or "B\u266d" for a plain "Bb"."""
+    signs = {"flat": "\u266d", "sharp": "\u266f"}
+    display = sp.find("part-name-display")
+    if display is not None and display.find("accidental-text") is not None:
+        shown = squash("".join((x.text or "") if x.tag == "display-text" else signs.get((x.text or "").strip(), "") for x in display))
+        if squash(shown.replace("\u266d", "b").replace("\u266f", "#")).lower() == name.lower():
+            return shown
+    return re.sub(r"\b([ABE])b(?=\s|$)", "\\1\u266d", name)
+
+
 def printed_names(info):
     """[(printed name, player or None, cue label)] for the part or parts that come out of one staff."""
     flat = lambda t: squash(t).replace("Bb", "B♭").replace("Eb", "E♭")
     if "players" not in info:
-        return [(info["name"], None, flat(info["abbreviation"]) or info["name"])]
+        name = info.get("shown", info["name"])
+        return [(name, None, flat(info["abbreviation"]) or name)]
     name, abbr = SHARED.match(info["name"]), SHARED.match(info["abbreviation"])
     out = []
     if info.get("plural"):
@@ -1431,6 +1468,9 @@ def survey(score_path, given=None, start=None):
         for part in parts:
             if part["part_id"] == st["part_id"]:
                 remove.setdefault(part.get("in") or part["name"], []).append([st["measure"], st["text"]])
+    facts["title_words"] = [dict(x, name=part.get("in") or part["name"]) for x in title_words(root) for part in parts if part["part_id"] == x["part_id"]]
+    for x in facts["title_words"]:              # proposed as well: they are lines of the title block
+        remove.setdefault(x["name"], []).append([x["measure"], x["text"]])
     facts["title_block"] = make_part.title_block(root)
     # What a part gets that the score does not have. A part that has finished long before the end:
     # "Tacet al fine" over its last rest, when that rest is ten measures or more and is divided
@@ -1637,8 +1677,16 @@ def questions(facts, piece, by_id, wanted):
             out += ["", "Words on these staves over measures without notes: %s. They may name an instrument to have ready, which belongs into that "
                     "list; where one player has several staves, only those on the first staff of the joined part are printed." % "; ".join(
                         "\"%s\" (%s, m. %d)" % (x["text"], x["name"], x["measure"]) for x in facts["percussion_words_over_rests"])]
-    out += ["", "On the first page every part prints: %s. (`title_block` in the piece file.)" % "; ".join(
-                "%s \"%s\"" % (what, block[key]) for what, key in (("title", "title"), ("under it", "subtitle"), ("then the movement", "movement"), ("composer", "composer")) if block.get(key))]
+    lines = ["%s \"%s\"" % (what, block[key]) for what, key in (("title", "title"), ("under it", "subtitle"), ("then the movement", "movement"), ("composer", "composer")) if block.get(key)]
+    out += ["", "On the first page every part prints: %s. (`title_block` in the piece file.)" % "; ".join(lines) if lines else
+            "**The score file names neither a title nor a composer:** as it stands the parts print only the instrument. Look at the first page of the score's PDF, or ask (`title_block` in the piece file)."]
+    if facts.get("title_words"):
+        out += ["", "Set as staff text, but beside the title of the page or a repetition of it: %s. Taken for lines of the title and left out of the part (`text_remove`); "
+                "what of it the parts should say belongs into `title_block`." % "; ".join("\"%s\" (%s, m. %d)" % (x["text"], x["name"], x["measure"]) for x in facts["title_words"])]
+    mute = [p["name"] for p in piece["parts"] if "skip" not in p and not p.get("in") and not by_id[p["part_id"]]["measures_with_notes"]]
+    if mute:
+        out += ["", "**No note in the whole score:** %s. As it stands each is made and is a page of rests. Ask whether to leave %s out (\"skip\" with the reason, in `parts`)." % (
+                    ", ".join(mute), "them" if len(mute) > 1 else "it")]
     if facts.get("sections"):
         out += ["", "**A string section on several staves.** The score gives %s more than one staff: a staff for a solo player while the "
                 "others go on, staves for a passage divided in two or three. Each such section is one part, as its players read it: the "

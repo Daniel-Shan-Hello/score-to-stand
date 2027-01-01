@@ -74,12 +74,14 @@ Asked in Q1 (`paper` in the piece file; `scripts/paper.py`). 10 x 13 in is what 
 | Subtitle | 24 | regular | Centered, directly under the title | size stated, position measured |
 | Movement heading ("I") | 24 | regular | Centered, under the subtitle and clear of it: an empty line of 14 pt between the two. Only when the score has one | size default; "a little lower, further from the subtitle" stated; the 14 pt are the default chosen |
 | Composer | 18 | regular | Right-aligned to the right margin (9.5 in), a little below the subtitle line | size stated, position measured |
-| A long instrument name | 18 | regular | Where the name ends less than 18 pt from the title, it moves toward the upper left corner until the two are 18 pt apart, at most 14 pt to the left and 8 pt up. Nothing under the title block moves. This is for the name; the list of a percussionist's instruments under it stands lower than the title and may end close to it | "a little to the upper left" stated, Dec 23; the numbers are defaults; the list measured: in one hand-made part its longest line ends 6.6 pt before the title |
+| A long instrument name | 18 | regular | Where the name ends less than 18 pt from the title, it moves toward the upper left corner until the two are 18 pt apart, at most 14 pt to the left and 8 pt up. Nothing under the title block moves. Where the title is so long that the two would still come nearer than 6 pt, the name goes 14 pt to the left and 14 pt up, into the corner, and the title moves down with all that stands under it until it is clear of the name. [default] This is for the name; the list of a percussionist's instruments under it stands lower than the title and may end close to it | "a little to the upper left" stated, Dec 23; the numbers are defaults; the list measured: in one hand-made part its longest line ends 6.6 pt before the title |
 | Percussion instrument list | 14 | regular | Under the instrument name, which then ends with a colon: "Percussion 1:" followed by the instruments of that player, separated by commas | measured |
 
 The first tempo mark sits above the first system, starting just right of the clef.
 
 What the title block says is read from the first page of the score and can be set in the piece file (`title_block`): an export can give the movement number as its title and the real title as a text without a type, so the survey asks whether what it found is right (Q1). A line that says the title a second time, with another apostrophe for one, is not printed.
+
+A title or subtitle wider than the space between the margins is broken into lines of about one length, and what stands under it goes down by as much. [default]
 
 ## 4. Later pages
 
@@ -124,7 +126,7 @@ Words and dynamics:
 - **A dynamic in square brackets** ("[mp]") loses the brackets. Beside a dynamic without brackets it says what an editor would play instead: the part has the one of the source. [stated; asked in every new score] An instruction in brackets ("[arco]") loses them too. [stated] A sentence of an editor and a tempo mark in brackets keep them. [default]
 - **The sign of a footnote** ("*)") is not printed where the score file has no footnote that begins with it. [stated]
 - Two dynamics of one measure keep a little white between them, so that "p" and "mf" on one held note do not read as one mark. [default]
-- A word, or a dynamic in a measure that is played, that the score attaches after the last note of a measure stands at the start of the next measure: on the page it stands before the barline, for the downbeat after it. [stated] A dynamic in a measure of rest goes to the first note of the entrance after it. [default]
+- A word, or a dynamic in a measure that is played, that the score attaches after the last note of a measure stands at the start of the next measure: on the page it stands before the barline, for the downbeat after it. [stated] A dynamic in the last measure of a rest goes to the first note of the entrance after it. One in the middle of a longer rest goes there as well if that measure has no dynamic of its own; if it has one, or the mark is an accent (sf), it is left out and the review names it as a possible slip. One in the first measure of a rest stays: a hairpin may lead there. [default]
 - Bold words are text of the tempo, for every part, only where the score says so; bold words of one staff are that staff's alone. [default]
 - Two tempo marks of neighbouring measures do not read as one sentence: the second begins at its own barline after its rehearsal letter, and the measure before it gets the room that takes. [stated for one place; as a rule, a default]
 

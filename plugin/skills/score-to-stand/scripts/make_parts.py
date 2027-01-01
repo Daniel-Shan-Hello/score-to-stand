@@ -447,6 +447,13 @@ def main():
             look.append("text placement did not settle; compare the heights of the text on the page")
         for num in layout.get("rests_split_for_text", []):
             look.append("the multi-measure rest ends before m. %d so that the text of that measure has a place of its own" % num)
+        for num in layout.get("rests_divided", []):
+            look.append("MuseScore ends a multi-measure rest before m. %d, where neither the house style nor the piece file does, so the rest is printed in two: look what the score has there" % num)
+        for num, mark, to in layout.get("dynamics_over_rests", []):
+            if to:
+                out.append("- A dynamic over a rest: \"%s\" of m. %d goes to the next entrance, m. %d, which has none of its own." % (mark, num, to))
+            else:
+                look.append("m. %d: the score has \"%s\" over a rest. Left out (the next entrance has a dynamic of its own, or there is none, or it is an accent): a slip in the score?" % (num, mark))
         for t in layout.get("text_removed", []):
             out.append("- Left out of the part, as the piece file says: m. %d \"%s\"." % (t[0], t[1]))
         for num, beat, text in layout.get("dynamics_added", []):

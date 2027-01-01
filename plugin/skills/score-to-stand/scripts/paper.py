@@ -16,6 +16,7 @@ his cue labels), page number and header 11.5 (his 12).
 import json
 import os
 import re
+import sys
 import subprocess
 
 NAMES = ("10x13", "letter", "letter-small")
@@ -48,10 +49,13 @@ def use(name, *modules):
     by = {("render_part" if m.__name__ == "__main__" else m.__name__): m for m in modules}
     mp, rp, pl = by.get("make_part"), by.get("render_part"), by.get("plan_layout")
     if mp:
-        mp.PAGE_W, mp.PAGE_H = (x * mp.TENTHS_PER_INCH for x in p["inches"])
-        mp.TITLE_BLOCK, mp.TEMPO_SIZE, mp.CUE_LABEL_SIZE = p["title_block"], p["tempo"], p["cue_label"]
+        # make_part.py is in two files, and each reads the sizes under its own name for them
+        for m in (mp, sys.modules["part_from_score"]):
+            m.PAGE_W, m.PAGE_H = (x * mp.TENTHS_PER_INCH for x in p["inches"])
+            m.TITLE_BLOCK, m.TEMPO_SIZE, m.CUE_LABEL_SIZE = p["title_block"], p["tempo"], p["cue_label"]
     if rp:
         rp.TEMPO_MIN_PT, rp.TITLE_MIN_PT = p["tempo_min"], p["title_min"]
+        rp.SUBTITLE_MM = p["subtitle_offset"]
         rp.NAME_LIST_SIZE = rp.FOOTNOTE_SIZE = int(p["cue_label"])
         rp.STAFF_NAME["size"] = p["staff_name"]
     if pl:

@@ -114,6 +114,7 @@ The plan (JSON):
                    if it does not enter before the next tempo mark
 """
 import copy
+import itertools
 import json
 import math
 import os
@@ -331,6 +332,25 @@ TIMES.update({" ": 250, ",": 250, ".": 250, "(": 333, ")": 333, "'": 333, "\u201
 def text_width(text, size):
     """About how wide a line of text is in a Times-like font of this size, in points."""
     return sum(TIMES.get(c, 500) for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c)) * size / 1000
+
+
+def title_lines(text, size):
+    """A title too long for the width between the margins, in lines of about one length (MuseScore sets it in one
+    line, which runs over both edges of the paper). A line the score has broken itself stays as it is."""
+    room = (PAGE_W - 2 * MARGIN_LR) / TENTHS_PER_INCH * 72
+    out = []
+    for line in (text or "").split("\n"):
+        words, best = line.split(), None
+        for n in range(1, len(words) + 1):
+            if text_width(line, size) <= room:
+                best = [line]
+                break
+            cuts = ([" ".join(words[a:b]) for a, b in zip((0,) + at, at + (len(words),))] for at in itertools.combinations(range(1, len(words)), n - 1))
+            best = min(cuts, key=lambda rows: max(text_width(r, size) for r in rows))
+            if max(text_width(r, size) for r in best) <= room or n == 4:
+                break
+        out += best or [line]
+    return "\n".join(out)
 
 
 def wrap_names(text, title="", width=26, size=14):
@@ -1150,6 +1170,7 @@ def make_part(score_path, plan):
             first = next(x for x in nxt if x.tag == "note" and x.find("rest") is None)
             nxt.insert(list(nxt).index(first), d)
             dynamics_to_entrance.append(num + 1)
+    dynamics_over_rests = dynamics_out_of_rests(part, play)
 
     # A percussion part: the instrument is named over each entrance the piece file lists, and
     # "to ..." stands at the first measure of rest after the last note of the instrument before
@@ -1364,20 +1385,26 @@ def make_part(score_path, plan):
         split += inside[1:]
     if split:
         multi, single = plan_rests.segment_rests(rest, breaks | set(split))
-    # a measure of rest that the score writes as several rests (two half rests: Sibelius 26) is one
-    # bar rest in the part: MuseScore joins only bar rests into a multi-measure rest
+    # a measure of rest that the score writes as several rests (two half rests: Sibelius 26; rests and
+    # a gap after them: Finale, in the last measure of a piece with a pickup) is one bar rest in the
+    # part: MuseScore joins only bar rests into a multi-measure rest
     rests_joined = []
     for num in rest:
         m = part.find("measure[@number='%d']" % num)
         notes = m.findall("note") if m is not None else []
-        if len(notes) > 1 and all(x.find("rest") is not None and x.find("notations") is None for x in notes) \
-                and len({x.findtext("voice") or "1" for x in notes}) == 1 and m.find("backup") is None and m.find("forward") is None:
+        gaps = m.findall("forward") if m is not None else []
+        if (len(notes) > 1 or notes and gaps) and all(x.find("rest") is not None and x.find("notations") is None for x in notes) \
+                and len({x.findtext("voice") or "1" for x in notes}) == 1 and m.find("backup") is None:
             at = list(m).index(notes[0])
-            for x in notes:
+            for x in notes + gaps:
                 m.remove(x)
-            m.insert(at, bar_rest(sum(int(x.findtext("duration") or 0) for x in notes), notes[0].findtext("voice") or "1",
+            m.insert(at, bar_rest(sum(int(x.findtext("duration") or 0) for x in notes + gaps), notes[0].findtext("voice") or "1",
                                   notes[0].findtext("staff")))
             rests_joined.append(num)
+    # Two measures of rest side by side that belong to two rests (a general pause of one measure and
+    # the measure after it): nothing in the MusicXML says so, and MuseScore would make one rest of
+    # them. render_part.py writes the break into MuseScore's file.
+    set_apart = [x for x in single if x - 1 in single]
     for first, length in multi:
         m = part.find("measure[@number='%d']" % first)
         a = m.find("attributes")
@@ -1479,6 +1506,8 @@ def make_part(score_path, plan):
     # list). The list is added by render_part.py: a credit of several lines makes MuseScore's
     # import give the whole title block more height.
     part_name = plan["name"] + (":" if pc.get("header") else "")
+    size_of = {t[0]: t[4] for t in TITLE_BLOCK}
+    title, subtitle = title_lines(title, size_of["title"]), title_lines(subtitle, size_of["subtitle"])
     texts = {"title": title, "subtitle": subtitle, "composer": composer, "part name": part_name}
     for ctype, justify, x, y, size in TITLE_BLOCK:
         if texts[ctype]:
@@ -1538,7 +1567,7 @@ def make_part(score_path, plan):
                   words_of_a_resting_instrument=words_of_a_resting_instrument(root, plan["part_id"]),
                   footnote_signs_left_out=[[m, sign] for pid, m, sign in footnote_signs(root) if pid in own_staves],
                   doubled_slurs_removed=[m for pid, m in slurs_twice(root) if pid in own_staves],
-                  doubled_dynamics_removed=sorted(doubled + [m for pid, m, _ in said_twice(root) if pid in own_staves]), rests_joined_into_bar_rests=joined,
+                  doubled_dynamics_removed=sorted(doubled + [m for pid, m, _ in said_twice(root) if pid in own_staves]), rests_joined_into_bar_rests=joined, rests_set_apart=set_apart,
                   text_removed=removed, words_added=words_added, dynamics_added=dynamics_added, player=player,
                   marks_after_last_note_moved=after_last_note, marks_shifted=shifted,
                   playback_notes_left_out=playback_left_out(root, plan["part_id"]),
@@ -1553,7 +1582,7 @@ def make_part(score_path, plan):
                   text_for_all=said_to_all, movement_heading=bool(block.get("movement") and block.get("subtitle")),
                   brackets_from_lines=brackets, chords_split_between_staves=chords_split, chords_across_staves_left=chords_left,
                   dynamics_moved_between_staves=dynamics_moved, tacet_from=plan.get("tacet_from"), harp_pedals=plan.get("harp_pedals"),
-                  dynamics_moved_to_entrance=dynamics_to_entrance, rolls_in_cues=rolls_cued, silent_full_size_notes=sorted(set(full_size)),
+                  dynamics_moved_to_entrance=dynamics_to_entrance, dynamics_over_rests=dynamics_over_rests, rolls_in_cues=rolls_cued, silent_full_size_notes=sorted(set(full_size)),
                   percussion=None if not perc else dict(sections=staff_sections, names=names_printed, changes=changes_printed,
                                                         names_removed=names_removed, header=pc.get("header"),
                                                         header_lines=wrap_names(pc["header"], title) if pc.get("header") else []))
@@ -1575,6 +1604,40 @@ def same_words(a, b):
 # lines on the first page that speak of the score and not of the music: no part prints them
 ABOUT_THE_SCORE = re.compile(r"(?:(?:full|transposed|transposing|concert|concert pitch|study|miniature|condensed|short|conductor['\u2019]?s?)\s+)?score(?:\s+in\s+c)?"
                              r"|c[ -]score|partitur|partitura|partition|\u603b\u8c31|\u7e3d\u8b5c", re.I)
+
+
+ACCENTS = ("sf", "sfz", "sffz", "sfp", "sfpp", "sfzp", "fz", "fp", "rf", "rfz")      # dynamics that say how one note is struck
+
+
+def dynamics_out_of_rests(part, play):
+    """A dynamic that the score has in a measure of rest with more rest after it. Nobody plays there, and in
+    the part it would stand under a multi-measure rest and cut it in two (or under a cue, as if it were the
+    cue's). It is what the player needs at his next entrance: it goes to its first note, where that measure
+    has no dynamic of its own, and is left out where it has one, where he does not come in again, and
+    where it is an accent ("sf"), which belongs to a note and not to a level.
+    Words that belong to it ("sempre pp") stay as they are, and so does a dynamic in the first measure of
+    the rest: a hairpin before it may lead there. Returns [[measure, the mark, the measure it went
+    to or None], ...]."""
+    out = []
+    for m in reversed(part.findall("measure")):         # (the last one before an entrance is the one that holds)
+        num = int(m.get("number"))
+        if num in play or num - 1 in play:
+            continue
+        later = min((x for x in play if x > num), default=None)
+        for d in reversed([d for d in m.findall("direction") if d.find("direction-type/dynamics") is not None and not words_text(d)]):
+            m.remove(d)
+            mark = " ".join(x.tag for x in d.iterfind("direction-type/dynamics/*"))
+            to = part.find("measure[@number='%d']" % later) if later is not None else None
+            if to is None or mark in ACCENTS or to.find("direction/direction-type/dynamics") is not None or to.find("note/notations/dynamics") is not None:
+                out.append([num, mark, None])
+                continue
+            for off in d.findall("offset"):
+                d.remove(off)
+            notes = [x for x in to if x.tag == "note" and x.find("rest") is None]
+            first = next((x for x in notes if (x.findtext("staff") or "1") == (d.findtext("staff") or "1")), notes[0])
+            to.insert(list(to).index(first), d)
+            out.append([num, mark, later])
+    return out[::-1]
 
 
 def title_block(root):

@@ -86,12 +86,15 @@ MARK_GAP_PT = 6.0           # a tempo mark must end this far before the next tem
 LETTER_PASSES = 3           # how often a rehearsal letter without room may ask for a new system
 ODD_PAGES = ("odd-pages", "both-sides")      # `page_turns` of the piece file: the turns come after pages 1, 3, 5 ("both-sides": the name it had first)
 PAGE_PASSES = 4             # how often a page that holds fewer systems than planned may ask for a new plan
+REST_PASSES = 3             # how often a multi-measure rest that MuseScore ends by itself may be printed in two
 HAIRPIN_PASSES = 3          # how often the finished page may ask for more room for a hairpin
 COLLISION_PASSES = 3        # and for a word that runs into the hairpin after it, or a rest into an accidental
 TEXT_ROOM_PASSES = 3        # and for a text: one past the margin, a tempo mark that runs into the next one
 WORDS_APART = 1.5            # staff spaces between two words of two notes on one line, where room is made for them (as between two texts over a rest)
 TEXT_ROOM_MAX = 60.0        # points; what needs more than this is not a matter of a little room
 SECTION_PAGE_PASSES = 10    # the same for a part made of several staves of a section, whose pages are counted by a guess
+SUBTITLE_MM = 13.5          # the subtitle under the top of the title frame (subTitleOffset of the house style)
+TITLE_LINE = 1.06           # from one line of a title to the next, in sizes of its letters
 MOVEMENT_GAP_PT = 14        # the heading of a movement ("I") stands this far under the subtitle (an empty line of this size)
 REST_FIXED_PT = 7.3         # the part of a rest's width that measure stretch does not multiply (barline and margins)
 MAX_STRETCH = 12.0          # no measure is stretched further than this
@@ -104,6 +107,40 @@ NAME_LIST_SIZE = 14         # the instruments of a percussion player under the p
 # The title frame of page 1, when MuseScore's import does not size it (see title_frame): staff
 # spaces for every text in it, for every point of its first line, and for every point of a further line
 TITLE_FRAME = dict(per_text=0.99, per_pt=0.1464, per_line_pt=0.2313)
+
+
+def title_styles(s, part_xml):
+    """Every text of the title block in the style of what it is. MuseScore's import reads the words as well as
+    the type of a credit: a subtitle with "by" in it ("after a poem by ...") gets the style of the composer's
+    name and is printed over it. Returns (text, how many texts were given another style)."""
+    plain = lambda t: " ".join(html.unescape(re.sub(r"<[^>]*>", " ", t)).split())
+    kinds, credits = {}, ET.parse(part_xml).getroot().findall("credit")
+    names = {" ".join("".join(w.text or "" for w in c.findall("credit-words")).split()) for c in credits if c.findtext("credit-type") == "part name"}
+    sizes = {c.findtext("credit-type"): c.find("credit-words").get("font-size") for c in credits if c.find("credit-words") is not None}
+    for c in credits:
+        style = {"title": "title", "subtitle": "subtitle", "composer": "composer"}.get(c.findtext("credit-type"))
+        if style:
+            kinds.setdefault(" ".join("".join(w.text or "" for w in c.findall("credit-words")).split()), style)
+    box, k = re.search(r"<VBox>.*?</VBox>", s, re.S), 0
+    if box is None:
+        return s, 0
+
+    def styled(m):
+        nonlocal k
+        want = kinds.get(plain(m.group(4)))
+        if want is None or want == m.group(2) or m.group(2) == "poet" and plain(m.group(4)) in names:
+            return m.group(0)
+        k += 1
+        size = '<font size="%s"/>' % sizes[want] if want in sizes and "<font size=" not in m.group(4) else ""
+        return m.group(1) + want + re.sub(r"\s*<(size|align|offset)\b[^>]*(/>|>[^<]*</\1>)", "", m.group(3)) + size + m.group(4) + m.group(5)
+    new = re.sub(r"(<Text>(?:(?!</Text>).)*?<style>)(\w+)(</style>(?:(?!</Text>).)*?<text>)(.*?)(</text>)", styled, box.group(0), flags=re.S)
+    # a title in two lines: the subtitle has its place under a title of one, and goes down with the second
+    title = re.search(r"<style>title</style>(?:(?!</Text>).)*?<text>(.*?)</text>", new, re.S)
+    more = len(re.findall(r"<br\s*/>|\n", title.group(1))) if title else 0
+    if more:
+        new = re.sub(r"(<style>subtitle</style>)", lambda m: '%s\n<offset x="0" y="%.3f"/>' % (
+            m.group(1), SUBTITLE_MM + more * TITLE_LINE * float(sizes.get("title") or 36) * 25.4 / 72), new, count=1)
+    return s.replace(box.group(0), new, 1), k
 
 
 def title_frame(s):
@@ -545,7 +582,7 @@ def out_of_view(x, staves=()):
     return x
 
 
-def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=None, name_list=(), part_xml=None, section=None, staff_naming=None):
+def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=None, name_list=(), part_xml=None, section=None, staff_naming=None, apart=()):
     """Repairs to MuseScore's own file after the MusicXML import. Returns the list of repairs.
 
     section: the staves of a part made of several staves of a section (make_part.join_section):
@@ -556,6 +593,7 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
     name_list: lines to print under the part name on page 1, in the size of a cue label (the
     instruments of a percussion player).
 
+    apart: [first measure of the part, measures of rest that do not join the measure of rest before them].
     hide_numbers: measures whose number is not printed (a system that starts with a rehearsal letter).
     movement_gap: points between the subtitle and the heading of the movement ("I"), which
     make_part.py writes as a second line of the subtitle. The gap is an empty line of that size.
@@ -579,6 +617,20 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
     s, k = tempo_lines(s)
     if k:
         done.append("%d line(s) of a tempo change drawn in dashes, in the type of the tempo marks" % k)
+    if apart and apart[1]:
+        parts, num = re.split(r"(<Measure(?: [^>]*)?>)", s), apart[0] - 1
+        for i in range(1, len(parts), 2):
+            if "<Staff id=" in parts[i - 1] and i > 1 and num >= apart[0]:
+                break                       # (the property belongs to the measure: written once, in the first staff)
+            if real_measure(parts, i):
+                num += 1
+                if num in apart[1] and "<breakMultiMeasureRest>" not in parts[i + 1]:
+                    parts[i + 1] = re.sub(r"^(\s*<eid>[^<]*</eid>)?", lambda m: m.group(0) + "\n<breakMultiMeasureRest>1</breakMultiMeasureRest>", parts[i + 1], count=1)
+        s = "".join(parts)
+    if part_xml:
+        s, k = title_styles(s, part_xml)
+        if k:
+            done.append("%d line(s) of the title block put back in place: the import took them for the composer's or another's name" % k)
     s, note = title_frame(s)                # before anything is added to the texts of the frame
     if note:
         done.append(note)
@@ -616,7 +668,7 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
             size = re.search(r'<font size="([^"]+)"/>', m.group(2))
             return '%s%s<br/><font size="%s"/>\u00a0<br/>%s%s' % (m.group(1), m.group(2), movement_gap,
                                                               '<font size="%s"/>' % size.group(1) if size else "", m.group(3))
-        s, k = re.subn(r"(<style>subtitle</style>\s*<text>)(.*?)<br/>(.*?</text>)", spaced, s, count=1, flags=re.S)
+        s, k = re.subn(r"(<style>subtitle</style>(?:(?!</Text>|<text>).)*<text>)((?:(?!</text>).)*)<br/>((?:(?!<br/>|</text>).)*</text>)", spaced, s, count=1, flags=re.S)
         if k:
             done.append("movement heading set %s pt below the subtitle" % movement_gap)
     if sections:
@@ -1444,50 +1496,81 @@ def lines_with_the_tempo(text, render, systems, pdf, sp, first_measure, height, 
 
 
 NAME_GAP_PT = 18.0           # between the part name and the title on the first page; a longer name moves up and to the left
+NAME_TOUCH_PT = 6.0          # still nearer than this after that: the title goes down, under the name
+NAME_ABOVE_PT = 5.0          # and then stands so far under it
 NAME_LEFT_PT, NAME_UP_PT = 14.0, 8.0        # as far as this: 0.3 in from the left edge of the paper and 0.2 in from the top stay free
 
 
 def name_clear_of_the_title(text, render, systems, pdf, sp):
     """A long part name ends close to the title, which stands in the middle of the page. It moves
     towards the upper left corner until the two are NAME_GAP_PT apart. The frame of the title has a
-    height of its own, so nothing under it moves. Returns (text, systems, what was done or None)."""
+    height of its own, so nothing under it moves. Where the title is so long that the two would still
+    touch (less than NAME_TOUCH_PT apart), the name goes into the corner and the title, with all that
+    stands under it, moves down until it is clear of the name; not where page 1 would hold fewer systems
+    for it. Returns (text, systems, what was done or None)."""
     poet = re.search(r"<Text>(?:(?!</Text>).)*?<style>poet</style>.*?</Text>", text, re.S)
     if not poet or not systems:
         return text, systems, None
+    name_size = max([float(x) for x in re.findall(r'<font size="([\d.]+)"|<size>([\d.]+)', poet.group(0)) for x in x if x] or [18.0])
 
     def look(pdf):
-        """(points between the name and the title, where the name begins, its foot)"""
+        """(points between the name and the title, where the name begins, its foot, how far the title stands under what is beside it)"""
         with pdf_pages.open(pdf) as doc:
             top = [c for c in doc.pages[0].chars if c["bottom"] < systems[0][0]["y"] - 2 * sp and c["text"].strip()]
             if not top:
                 return None
             size = max(c["size"] for c in top)
             title = [c for c in top if abs(c["size"] - size) < 0.1]
-            left = min(c["x0"] for c in title)
-            name = [c for c in top if c["size"] < size and c["x0"] < left and c["top"] < max(k["bottom"] for k in title)]
+            left, foot = min(c["x0"] for c in title), max(c["bottom"] for c in title)
+            beside = [c for c in top if c["size"] < name_size + 0.3 and c["x0"] < left + 2 * size and c["top"] < foot]
             # the name itself: the list of a percussionist's instruments under it stands lower than the
             # title, and in the composer's own part its longest line ends as close to it as it likes
-            name = [c for c in name if c["size"] > max(k["size"] for k in name) - 0.1]
-            return (left - max(c["x1"] for c in name), min(c["x0"] for c in name), min(c["bottom"] for c in name)) if name else None
+            name = [c for c in beside if c["size"] > name_size - 0.3]
+            if not name or min(c["x0"] for c in name) >= left:
+                return None
+            first = min(name, key=lambda c: c["x0"])
+            name = [c for c in name if abs(c["bottom"] - first["bottom"]) < 2]
+            return (left - max(c["x1"] for c in name), min(c["x0"] for c in name), min(c["bottom"] for c in name),
+                    min(c["top"] for c in title) - max(c["bottom"] for c in beside))
+
+    def set_at(plain, left, up, lower=0.0):
+        """(text, systems, what look() finds) with the name so far to the left and up, and the title so much lower."""
+        if lower:                               # (an inner margin of the frame: every text in it goes down, the name too)
+            plain = re.sub(r"(<VBox>\s*<height>)([\d.]+)(</height>)", lambda m: "%s%.4f%s\n<topMargin>%.3f</topMargin>" % (
+                m.group(1), float(m.group(2)) + lower / sp, m.group(3), lower * 25.4 / 72), plain, count=1)
+        x, y = -left / sp, -(up + lower) / sp
+        for _ in range(3):                      # (an offset replaces one the style gives this text, so it is measured and corrected)
+            new = plain.replace(poet.group(0), re.sub(r"(<style>poet</style>)", lambda m: '%s\n<offset x="%.3f" y="%.3f"/>' % (m.group(1), x, y), poet.group(0), count=1), 1)
+            pdf, now_systems = render(new)
+            now = look(pdf)
+            if now is None:
+                return plain, systems, None
+            off = (before[1] - left - now[1], before[2] - up - now[2])
+            if max(abs(off[0]), abs(off[1])) < 0.3:
+                break
+            x, y = x + off[0] / sp, y + off[1] / sp
+        return new, now_systems, now
     before = look(pdf)
     if before is None or before[0] >= NAME_GAP_PT:
         return text, systems, None
     left = min(NAME_GAP_PT - before[0], NAME_LEFT_PT)
-    up = min(left, NAME_UP_PT)
-    x, y, now, plain = -left / sp, -up / sp, None, text
-    for _ in range(3):                          # (an offset replaces one the style gives this text, so it is measured and corrected)
-        new = re.sub(r"(<style>poet</style>)", lambda m: '%s\n<offset x="%.3f" y="%.3f"/>' % (m.group(1), x, y), poet.group(0), count=1)
-        text = plain[:poet.start()] + new + plain[poet.end():]
-        pdf, systems = render(text)
-        now = look(pdf)
-        if now is None:
-            pdf, systems = render(plain)
-            return plain, systems, None
-        off = (before[1] - left - now[1], before[2] - up - now[2])
-        if max(abs(off[0]), abs(off[1])) < 0.3:
-            break
-        x, y = x + off[0] / sp, y + off[1] / sp
-    return text, systems, dict(gap_before=round(before[0], 1), gap=round(now[0], 1), left=round(before[1] - now[1], 1), up=round(before[2] - now[2], 1))
+    new, now_systems, now = set_at(text, left, min(left, NAME_UP_PT))
+    lower = 0.0
+    if now is not None and now[0] < NAME_TOUCH_PT:
+        corner = set_at(text, NAME_LEFT_PT, NAME_LEFT_PT)
+        if corner[2] is not None:
+            lower = max(0.0, NAME_ABOVE_PT - corner[2][3])
+            under = set_at(text, NAME_LEFT_PT, NAME_LEFT_PT, lower)
+            if under[2] is not None and [[b["first"] for b in s] + [s[0]["page"]] for s in under[1]] == [[b["first"] for b in s] + [s[0]["page"]] for s in systems]:
+                new, now_systems, now = under
+            else:
+                lower = 0.0
+    if now is None:
+        return text, render(text)[1], None
+    if not lower and now[0] < NAME_TOUCH_PT:
+        render(new)                             # (the files are those of the last rendering)
+    return new, now_systems, dict(gap_before=round(before[0], 1), gap=round(now[0], 1), left=round(before[1] - now[1], 1), up=round(before[2] - now[2], 1),
+                                  **({"title_lower": round(lower, 1)} if lower else {}))
 
 
 CLEF_LINES = {0xE050: 3, 0xE07A: 3, 0xE062: 1, 0xE07C: 1}      # a clef and the staff line it stands on, counted from the top line
@@ -2491,7 +2574,30 @@ def slur_measures(text, starts):
     return out
 
 
-def read_layout(mpos, n_measures, multirests, first_measure=1):
+class RestsDiffer(SystemExit):
+    """MuseScore ends a multi-measure rest where the plan does not; `at`: the measures a rest begins with in only one of the two."""
+
+    def __init__(self, text, at):
+        super().__init__(text)
+        self.at = at
+
+
+def rests_apart(mscx, planned, first_measure=1):
+    """The measures at which MuseScore begins a rest of two measures or more, or goes on after one, and the
+    plan ({first measure: length}) has nothing of the kind, in the file MuseScore's import made."""
+    text = open(mscx, encoding="utf-8").read()
+    parts = re.split(r"(<Measure(?: [^>]*)?>)", text[text.rfind("</Part>"):].split('<Staff id="2"')[0])
+    num, made = first_measure - 1, {}
+    for i in range(1, len(parts), 2):
+        if real_measure(parts, i):
+            num += 1
+        else:
+            made[num] = int(re.match(r"\s*<multiMeasureRest>(\d+)", parts[i + 1]).group(1))
+    edges = lambda rests: {x for a, n in rests.items() for x in (a, a + n)}
+    return sorted(x for x in edges(made) - edges(planned) if any(a < x < a + n for a, n in planned.items()))
+
+
+def read_layout(mpos, n_measures, multirests, first_measure=1, mscx=None):
     """Systems as lists of layout measures: dict(first, last, x0, x1, y, y1, page). Coordinates in
     points; y and y1 are the top and bottom staff line. Measures are counted from the first
     measure's number (0 for a pickup)."""
@@ -2503,8 +2609,9 @@ def read_layout(mpos, n_measures, multirests, first_measure=1):
         spans.append((m, m + length - 1))
         m += length
     if len(spans) != len(els):
-        raise SystemExit("MuseScore laid out %d measures and multi-measure rests, the plan expects %d: "
-                         "its multi-measure rests differ from the planned ones" % (len(els), len(spans)))
+        at = rests_apart(mscx, starts, first_measure) if mscx else []
+        raise RestsDiffer("MuseScore laid out %d measures and multi-measure rests, the plan expects %d: its multi-measure rests differ from the planned ones%s"
+                          % (len(els), len(spans), " (m. %s)" % ", ".join(map(str, at)) if at else ""), at)
     systems = []
     for (first, last), e in zip(spans, els):
         box = dict(first=first, last=last, x0=e["x"] / UNITS_PER_PT, x1=(e["x"] + e["sx"]) / UNITS_PER_PT,
@@ -2639,10 +2746,10 @@ def natural_widths(score, plan, style, mscore, work_dir, page_width_pt, margin_p
     with open(wide, "w", encoding="utf-8") as f:
         f.write(mss)
     import_part(mscore, wide, xml, mscx)
-    polish_mscx(mscx, sections=(report.get("percussion") or {}).get("sections"), name_list=(report.get("percussion") or {}).get("header_lines", ()),
+    polish_mscx(mscx, apart=(report.get("first_measure", 1), report.get("rests_set_apart", ())), sections=(report.get("percussion") or {}).get("sections"), name_list=(report.get("percussion") or {}).get("header_lines", ()),
                 part_xml=xml, section=report.get("section"))
     run_mscore(mscore, wide, mscx, [mpos, pdf])
-    systems = read_layout(mpos, report["measures"], report["multirests"], report.get("first_measure", 1))
+    systems = read_layout(mpos, report["measures"], report["multirests"], report.get("first_measure", 1), mscx)
     if len(systems) != 1:
         return None
     boxes = systems[0]
@@ -2680,7 +2787,7 @@ def natural_widths(score, plan, style, mscore, work_dir, page_width_pt, margin_p
     # How much a measure gains when it is stretched: the same rendering with stretch 2 everywhere.
     # (For rests the gain is exact and the same for every further unit of stretch; for measures
     # with notes it is close.) Without it, the figure for a plain rest is used.
-    polish_mscx(mscx, stretch={b["first"]: 2 for b in boxes}, sections=(report.get("percussion") or {}).get("sections"),
+    polish_mscx(mscx, apart=(report.get("first_measure", 1), report.get("rests_set_apart", ())), stretch={b["first"]: 2 for b in boxes}, sections=(report.get("percussion") or {}).get("sections"),
                 name_list=(report.get("percussion") or {}).get("header_lines", ()), part_xml=xml, section=report.get("section"))
     os.remove(mpos)
     grow = {m: max(0.0, w - REST_FIXED_PT) for m, w in natural.items()}
@@ -2833,7 +2940,7 @@ def main():
         shutil.rmtree(build, ignore_errors=True)
         os.makedirs(build)
         left_out = import_part(a.mscore, drawn, xml, mscx)     # import
-        repairs = polish_mscx(mscx, hide, {int(m): v for m, v in (plan.get("stretch") or {}).items()},
+        repairs = polish_mscx(mscx, hide, {int(m): v for m, v in (plan.get("stretch") or {}).items()}, apart=(report.get("first_measure", 1), report.get("rests_set_apart", ())),
                               movement_gap=MOVEMENT_GAP_PT if report.get("movement_heading") else 0,
                               sections=(report.get("percussion") or {}).get("sections"),
                               name_list=(report.get("percussion") or {}).get("header_lines", ()), part_xml=xml,
@@ -2886,9 +2993,20 @@ def main():
         trial["natural"][measure] = trial["natural"].get(measure, 0.0) + points
         return True
     asked_for = {}                              # measure -> the text that asked, while the room is still held for it
-    trial = None
+    trial, rests_divided = None, []
     if a.layout == "planned":
-        trial = natural_widths(a.score, plan, drawn, a.mscore, os.path.join(os.path.abspath(a.out_dir), "trial"), page_w, margin)
+        for again in range(REST_PASSES, -1, -1):
+            try:
+                trial = natural_widths(a.score, plan, drawn, a.mscore, os.path.join(os.path.abspath(a.out_dir), "trial"), page_w, margin)
+                break
+            except RestsDiffer as e:
+                # something in the score ends the rest there that no rule here knows of. A part with one rest
+                # printed as two can be played from; a part that is not made cannot.
+                if not (again and e.at):
+                    raise
+                plan["rest_breaks"] = sorted(set(plan.get("rest_breaks", [])) | set(e.at))
+                rests_divided += e.at
+                print("MuseScore ends a multi-measure rest before m. %s, the plan does not: the rest is printed in two" % ", ".join(map(str, e.at)))
         shutil.rmtree(os.path.join(os.path.abspath(a.out_dir), "trial"), ignore_errors=True)
         if trial is None:
             print("the trial rendering did not come out as one system: laying out without a plan (--layout greedy)")
@@ -3222,7 +3340,8 @@ def main():
                 text = base
                 if placed is not None:
                     placed["name_moved"] = name_moved
-                print("part name moved up and to the left, %.0f points from the title (it was %.0f)" % (name_moved["gap"], name_moved["gap_before"]))
+                print("part name in the upper left corner, and the title %.0f points lower, clear of it" % name_moved["title_lower"] if "title_lower" in name_moved else
+                      "part name moved up and to the left, %.0f points from the title (it was %.0f)" % (name_moved["gap"], name_moved["gap_before"]))
         pcr = report.get("percussion")
         if base is not None and pcr and len({k["lines"] for k in pcr.get("sections") or []}) > 1:
             base, systems, clefs_moved = clefs_beside_their_staff(base, render, systems, pdf, sp_pt, pcr["sections"], report.get("first_measure", 1))
@@ -3561,6 +3680,8 @@ def main():
                   **({"lines_of_text_for_all": report["lines_of_text_for_all"]} if report.get("lines_of_text_for_all") else {}),
                   # (marks of a staff that a file took apart from a shared one, and played notes of a percussion line whose stems were turned: likewise)
                   **({k: report[k] for k in ("players_marks", "words_of_a_resting_instrument", "footnote_signs_left_out", "hairpins_from_the_middle", "doubled_slurs_removed", "stems_turned", "dynamics_in_brackets_left_out", "filling_rests_not_printed") if report.get(k)}),
+                  **({"dynamics_over_rests": report["dynamics_over_rests"]} if report.get("dynamics_over_rests") else {}),
+                  **({"rests_divided": rests_divided} if rests_divided else {}),
                   doubled_dynamics_removed=report["doubled_dynamics_removed"],
                   rests_joined_into_bar_rests=report["rests_joined_into_bar_rests"], text_removed=report["text_removed"], words_added=report.get("words_added", []), dynamics_added=report.get("dynamics_added", []),
                   marks_after_last_note_moved=report.get("marks_after_last_note_moved", []),
