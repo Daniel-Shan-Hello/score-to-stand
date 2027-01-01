@@ -47,15 +47,16 @@ def foot_of(systems, mss, per_page):
     return max(full) if full else (value(mss, "pageHeight", 13.0) - value(mss, "pageOddBottomMargin", 0.5)) * 72 - value(mss, "staffLowerBorder", 7.0) * space
 
 
-def spread(text, render, set_spacers, systems, mss, sp, per_page):
-    """Spread the pages that end early to the foot. render(text) -> (pdf, systems) and set_spacers are
+def spread(text, render, set_spacers, systems, mss, sp, per_page, held=None):
+    """Spread the pages that end early to the foot. held: {page: how far its last system stays above the
+    foot, because a footnote has its place under it}. render(text) -> (pdf, systems) and set_spacers are
     render_part.py's. Returns (the text, the systems, [pages spread]); where anything but the
     distances changes, the part as it was."""
     pages, foot = pages_of(systems), foot_of(systems, mss, per_page)
     most, target = WIDEST * value(mss, "maxSystemSpread", 28.0) * sp, {}
     done = []
     for page, group in sorted(pages.items()):
-        lack = foot - group[-1][0]["y1"]
+        lack = foot - (held or {}).get(page, 0.0) - group[-1][0]["y1"]
         if page == max(pages) or len(group) < 2 or lack < FOOT_NEAR * sp:
             continue
         steps = [b[0]["y"] - a[0]["y"] + lack / (len(group) - 1) for a, b in zip(group, group[1:])]

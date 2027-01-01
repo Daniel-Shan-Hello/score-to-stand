@@ -183,9 +183,10 @@ def title_frame(s):
 def real_measure(parts, i):
     """In an .mscx text split at its <Measure ...> tags: is the element that begins at parts[i] a
     measure of the music? The other kind is the element of a multi-measure rest, which follows
-    the first measure it covers and begins with <multiMeasureRest>. (Both it and a measure of
-    irregular length have a len attribute, so the attribute does not tell them apart.)"""
-    return not parts[i + 1].lstrip().startswith("<multiMeasureRest>")
+    the first measure it covers and has <multiMeasureRest> before its voices. (Both it and a measure of
+    irregular length have a len attribute, so the attribute does not tell them apart. And a distance
+    written into the element may stand before it: a system that begins with a rest, on a page that was spread.)"""
+    return "<multiMeasureRest>" not in parts[i + 1].partition("<voice>")[0]
 
 
 def set_stretch(s, stretch):
@@ -1612,7 +1613,7 @@ def clefs_beside_their_staff(text, render, systems, pdf, sp, sections, first_mea
     num, last = first_measure - 1, {}
     for i in range(1, len(parts), 2):
         num += real_measure(parts, i)           # (the element of a multi-measure rest follows the first measure it covers)
-        rest = re.match(r"\s*<multiMeasureRest>(\d+)", parts[i + 1])
+        rest = re.search(r"<multiMeasureRest>(\d+)", parts[i + 1].partition("<voice>")[0])
         last.setdefault(num + (int(rest.group(1)) - 1 if rest else 0), []).append(i)
     for m, lower in off.items():
         for i in last.get(m - 1, []):               # (the measure before, and the element of the multi-measure rest that ends there)
@@ -1791,6 +1792,9 @@ def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), bal
     for page, items in notes.items():
         for measure, lines in items:
             report["footnotes"].append(dict(measure=measure, page=page, lines=lines))
+        # (how far the last system of the page stays above the foot, so that the note has its place: stand.spread)
+        last = max((s for s in systems if s[0]["page"] == page), key=lambda s: s[0]["y1"])
+        report.setdefault("held", {})[page] = round(max(0.0, limit[page] - lower_border * sp - last[0]["y1"]), 2)
     for p in report["pages"]:
         group = [s for s in systems if s[0]["page"] == p["page"]]
         p["clear_after"] = [round(clear_height(pdf, a, b)[0], 1) for a, b in zip(group, group[1:])]
@@ -2624,7 +2628,7 @@ def rests_apart(mscx, planned, first_measure=1):
         if real_measure(parts, i):
             num += 1
         else:
-            made[num] = int(re.match(r"\s*<multiMeasureRest>(\d+)", parts[i + 1]).group(1))
+            made[num] = int(re.search(r"<multiMeasureRest>(\d+)", parts[i + 1]).group(1))
     edges = lambda rests: {x for a, n in rests.items() for x in (a, a + n)}
     return sorted(x for x in edges(made) - edges(planned) if any(a < x < a + n for a, n in planned.items()))
 
@@ -3637,7 +3641,8 @@ def main():
             shown = named_systems(trial["part"], trial["report"], systems=systems)
             own_staff = next((st["staff"] for st in section if st["main"]), 1)
             lowest = {s[0]["first"]: max(shown.get(s[0]["first"], [own_staff])) for s in systems}
-        text, systems, spread_out = stand.spread(text, render, lambda t, gaps: set_spacers(t, gaps, report.get("first_measure", 1), lowest), systems, mss, sp_pt, per_page)
+        text, systems, spread_out = stand.spread(text, render, lambda t, gaps: set_spacers(t, gaps, report.get("first_measure", 1), lowest), systems, mss, sp_pt, per_page,
+                                                    (page_layout or {}).get("held"))
         if spread_out:
             print("spread to the foot of the page: page %s" % ", ".join(map(str, spread_out)))
         elif covered:

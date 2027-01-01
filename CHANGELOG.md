@@ -2,6 +2,11 @@
 
 The version is the date of the package. It is printed on the draft, on the record of decisions and in `review.md`.
 
+## 2027-01-01
+
+- **Footnotes**: a part with a footnote was not made when the last system of that page begins with a long rest, and a footnote could run off the page where the systems above it were spread. Both are mended.
+- For a PDF from Finale, the list of words that the file does not have was full of noteheads read as letters, and a real word could be lost among them.
+
 ## 2026-12-31.3
 
 After the second half of that stress test: five more scores, from Sibelius, Dorico and MuseScore (a symphony movement, a piece for wind orchestra, a string quartet and a piano sextet of today, and a string quartet in four movements).
