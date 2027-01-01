@@ -1,7 +1,7 @@
 {
   "name": "score-to-stand",
   "displayName": "Score to Stand",
-  "version": "2026-12-30.3",
+  "version": "2026-12-31",
   "description": "Make the orchestral parts of your piece from its full score: page turns a player can make, cues written in, long rests counted together, every note checked against the score. For orchestra, ensemble and chamber music. Needs the score as MusicXML; renders with MuseScore Studio 4.",
   "author": {
     "name": "Yuyang (Daniel) Shan",
@@ -11,6 +11,8 @@
   "repository": "https://github.com/Daniel-Shan-Hello/score-to-stand",
   "documentationUrl": "https://github.com/Daniel-Shan-Hello/score-to-stand#readme",
   "supportUrl": "https://github.com/Daniel-Shan-Hello/score-to-stand/issues",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
+  "network": { "hosts": ["github.com", "release-assets.githubusercontent.com", "pypi.org", "files.pythonhosted.org"] },
   "keywords": ["sheet-music", "orchestra", "parts", "part-extraction", "music-notation", "engraving", "musicxml", "musescore", "finale", "sibelius", "dorico", "composer"]
 }

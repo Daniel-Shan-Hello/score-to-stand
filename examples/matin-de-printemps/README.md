@@ -10,7 +10,7 @@ Six parts of an orchestral score, from the first draft to the finished pages. Th
 | `output/PDF`, `output/MuseScore` | the finished parts |
 | `output/Record of decisions.pdf` | who decided what, and why |
 
-The questions, the cues and their reasons are those of an AI (Claude) in a test. The answers were written for that test. The pages were made again with the scripts of version 2026-12-30.2 (the same as in 2026-12-30.3), so the draft shows the final cues. (The first question then also asked how the parts are printed. That is no longer a question: Violin 1 turns after its even pages and has a cover page, the others turn after page 1.)
+The questions, the cues and their reasons are those of an AI (Claude) in a test. The answers were written for that test. The pages were made again with the scripts of version 2026-12-30.2 (the versions since then make the same pages), so the draft shows the final cues. (The first question then also asked how the parts are printed. That is no longer a question: Violin 1 turns after its even pages and has a cover page, the others turn after page 1.)
 
 To make the parts again:
 

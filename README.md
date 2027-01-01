@@ -8,7 +8,7 @@
 
 One file, always the newest version. This is a *skill*: a folder of instructions and Python scripts for AI apps that can run programs, such as Claude and ChatGPT. It renders with [MuseScore Studio 4](https://musescore.org).
 
-> **Beta, version 2026-12-30.3.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
+> **Beta, version 2026-12-31.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
 
 ## What it does
 

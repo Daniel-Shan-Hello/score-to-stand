@@ -20,7 +20,8 @@ Six to eight parts took between 20 and 52 minutes in tests with earlier versions
 
 - It runs its own Python scripts and MuseScore Studio 4 in the workspace of the chat, or on your computer in Claude Code.
 - It fetches only what is missing there: MuseScore from its releases on GitHub, the Python packages pdfplumber, reportlab and pypdf, and system packages that MuseScore needs to run without a screen.
-- It sends nothing anywhere. The scripts contain no network code, and your score stays in the chat.
+- MuseScore Studio is free software made by others. It is not part of this plugin, and the plugin is not connected with its makers.
+- It sends nothing anywhere and keeps nothing between chats. The scripts contain no network code, and your score stays in the chat.
 
 ## Limits
 

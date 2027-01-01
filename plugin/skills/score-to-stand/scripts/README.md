@@ -24,7 +24,8 @@ Called by these:
 | `score_marks.py` | the composer's score PDF against the file (Finale, MuseScore): marks, hairpins, notes, trills, pedal |
 | `draft_plan.py` | the plan of one part from the piece file |
 | `plan_rests.py` | where rests are divided and where cues are needed |
-| `make_part.py` | the part as MusicXML: player of a shared staff, cues, rests, text |
+| `part_from_score.py` | what one player has to play, read out of the score: the player of a shared staff, cue notes, sections on several staves. `make_part.py` takes everything from it, and the other scripts reach it as `make_part.read_score` and so on |
+| `make_part.py` | the part as MusicXML: percussion, text, lines, rests, the title block |
 | `render_part.py` | MuseScore: trial rendering, planned breaks, then PDF, `.mscz`, `layout.json` |
 | `plan_layout.py` | systems and pages of a part: even systems, page turns, room for text |
 | `stand.py` | last of all: spreads a page that ends early to its foot, and makes the cover page of a part that turns after its even pages |
