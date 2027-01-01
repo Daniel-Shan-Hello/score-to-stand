@@ -15,7 +15,7 @@ What holds for all fields:
 | `landmarks` | `[{"measures": [40, 41], "proposed": true}]` | Whole, one list for the piece. The rule decides which part takes which |
 | `cue_lines` | `[{"measures": [1, 2], "source": "P7", "staff": null, "proposed": true}]` | One entry for each passage. `"parts": ["Harp"]`: for these parts only, and it goes before a line for all. `"voice"`: `"1"`, `"2"` or `"all"`. A measure without a line gets the scripts' own choice, and the review says so |
 | `cues` | `{"Tuba": [[41, 41], [57, 58]]}` | Whole for each part you name: entrance cues, landmarks and the beginning. Take the list from `cue_needs` in `survey.json` (without the third value) and edit it. A part you do not name follows the rules |
-| `adjust` | `{"Viola": {"83": {"octaves": -1}}}` | Added. The key is the first measure of the cue. `octaves` (from the sounding pitch), `stems` (`"up"`, `"down"`), `label_side` (`"above"`, `"below"`), `label`, `pick` (of a chord: `"top"`, `"bottom"`, `"all"`), `leave_out` (`{"83": [1]}`: the first note of m. 83) |
+| `adjust` | `{"Viola": {"83": {"octaves": -1}}}` | Added. The key is the first measure of the cue. `"leave_out": {"83": [1]}` leaves out its first note; `"leave_out": {}` keeps the one the scripts would leave out (`cue-decisions.md` 2.8). `octaves` (from the sounding pitch), `stems` (`"up"`, `"down"`), `label_side` (`"above"`, `"below"`), `label`, `pick` (of a chord: `"top"`, `"bottom"`, `"all"`), `leave_out` (`{"83": [1]}`: the first note of m. 83) |
 | `source_cues` | `"keep"` or `"rules"` | Q6b |
 
 ## Text (Q3, Q4)

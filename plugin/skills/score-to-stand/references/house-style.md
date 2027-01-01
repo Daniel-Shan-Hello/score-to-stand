@@ -234,7 +234,7 @@ Unpitched percussion:
 
 - One line with a percussion clef; a pitched instrument inside the part (a vibraphone) on five lines with a treble clef and its key signature, the line running on as the middle line of the five. [measured] No key signature on the one line, and no cancelling naturals on it after a pitched section. [stated] A key change does not end a multi-measure rest and has no double barline. [measured]
 - The list of instruments under the name is broken where the title beside it begins, between two names. [default]
-- The notes stand on the line. An instrument can be given a place of its own (`positions`), a triangle three steps above the line for one. A note keeps the head the score gives it. [measured] A rest of a second voice that only repeats a rest of the first is not printed. [measured]
+- The notes stand on the line. An instrument can be given a place of its own (`positions`), a triangle three steps above the line for one (one and a half staff spaces). A note keeps the head the score gives it. [measured] A rest of a second voice that only repeats a rest of the first is not printed. [measured]
 - A cue is the rhythm of the cued line on the line of the staff, stems up, the bar rest under the line, the label below; so is the cue of another percussion instrument, where a roll keeps its trill sign and wavy line. [measured; stated]
 - A cue that leads straight into an entrance on a pitched instrument is written with its pitches, on five lines with a treble clef. [stated] In a part that stays unpitched a cue can be written so too when its figure is known by its shape (`adjust`, `"pitched": true`). [measured: one cue]
 

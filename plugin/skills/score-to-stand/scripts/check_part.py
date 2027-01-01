@@ -582,12 +582,15 @@ def main():
     #    part are written anew, and a mark can come out at another moment than the score has it.
     if plan.get("player"):
         want, got, moved = mark_moments(src), mark_moments(made), []
+        meant = {(str(x[3]), x[2], round(float(x[4]), 2)) for x in plan.get("hairpin_shift", [])}
         middle = {str(x[3]) for x in make_part.hairpins_from_the_middle(made) + make_part.hairpins_from_the_middle(src)}
         for num, marks in got.items():
             for kind, at in marks:
                 there = [t for k, t in want.get(num, []) if k == kind]
                 if num in middle and kind in ("crescendo", "diminuendo"):
                     continue                    # (drawn from the middle of its note, house style 5.1)
+                if (num, "stop" if kind == "the end of a hairpin" else "start", round(float(at), 2)) in meant:
+                    continue                    # (moved there by the piece file, as the PDF of the score has it)
                 if at not in there:
                     moved.append("m. %s %s on beat %s (the score: %s)" % (num, kind, beat(at), ", ".join(beat(t) for t in there) or "none in this measure"))
         print("5. where the dynamics and hairpins stand: %s" % (

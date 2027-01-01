@@ -2,6 +2,20 @@
 
 The version is the date of the package. It is printed on the draft, on the record of decisions and in `review.md`.
 
+## 2027-01-01.2
+
+After the first whole orchestra: 29 parts of one piece in one chat, made by two models.
+
+- **Long jobs.** Both models reached the end of their context once. `job_status.py` reads from the files what is done and names the next step, and `SKILL.md` says how to go on. `review.md` begins with a short list of what is wrong, open or worth a look, and says once what many parts share; the scripts print much less.
+- **Rests of a player on a shared staff** (trumpets 1 and 2) stood high or low where the score made room for the other player. They stand in the middle now.
+- **A solo piano part** has five systems on every page from the first draft on; the draft had pages of two.
+- **A cue that began with the last note of the phrase before**, two octaves away, begins with a rest now.
+- **Pedal marks with a dashed line** (vibraphone): the dashes stand in one row with "Ped." and the asterisk.
+- **A footnote on a page with room left** goes down to the foot of the page.
+- The record: a flat sign came out as an empty box with some fonts; "Nothing is open." stood above open points; cover pages are counted; a heading no longer ends a page; a word that went to another part says where.
+- `played_together` with an answer for one part was refused by the check.
+- Hairpins moved to where the score PDF has them are no longer reported as differences.
+
 ## 2027-01-01
 
 - **Footnotes**: a part with a footnote was not made when the last system of that page begins with a long rest, and a footnote could run off the page where the systems above it were spread. Both are mended.

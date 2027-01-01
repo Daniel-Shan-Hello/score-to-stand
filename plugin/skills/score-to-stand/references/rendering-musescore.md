@@ -2,6 +2,8 @@
 
 What the scripts do with MuseScore, why they do it, and what to watch. Tested with MuseScore Studio 4.7.8 (Linux x86_64 AppImage) in a cloud Linux container that has no display. Not yet tested on Windows or macOS.
 
+**What to read.** To begin: the next 30 lines (how it is installed and started). Everything else is for looking up, by its heading, when a page comes out wrong or a script says something about MuseScore that you do not understand. Do not read this file through: it has more than 110,000 characters.
+
 ## Running it without a display
 
 0. If nobody gave you the AppImage, or it is too large to upload (about 190 MB), download version 4.7.8 from MuseScore's releases on GitHub: `https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-x86_64.AppImage`. Should that address be dead, look on `https://github.com/musescore/MuseScore/releases/tag/v4.7.8` for the file that ends in `x86_64.AppImage`. Other versions have not been tried.

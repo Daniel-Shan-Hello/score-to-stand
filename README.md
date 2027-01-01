@@ -8,7 +8,7 @@
 
 One file, always the newest version. This is a *skill*: a folder of instructions and Python scripts for AI apps that can run programs, such as Claude and ChatGPT. It renders with [MuseScore Studio 4](https://musescore.org).
 
-> **Beta, version 2027-01-01.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
+> **Beta, version 2027-01-01.2.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
 
 ## What it does
 
@@ -85,12 +85,13 @@ All decisions about a piece live in one file, `piece.json`. The parts are made f
 
 ## How well it works
 
-**Time**, from the first message to the finished zip, timed by the author in December 2026 with earlier versions:
+**Time**, from the first message to the finished zip, timed by the author in December 2026 and January 2027:
 
 | | Claude Opus 5.5 / 5.6 | GPT Astra 6.3 | Gemini Neon |
 |---|---|---|---|
 | 6 parts of an orchestral piece | 44 min | 22 min | 31 min |
 | 8 parts of a wind octet | 52 min | 20 min | 26 min |
+| **all 29 parts of a piece for piano and orchestra**, in one chat (version 2027-01-01) | 40 min | under 25 min | not run |
 
 By hand, one part takes the author about one to two hours. Most of the AI's time runs without you: your share is to answer its questions once and to look through the parts. The slowest run so far took a tester two hours, for the five parts of a quintet; its main cause, waiting for MuseScore, has since been repaired.
 
@@ -102,7 +103,7 @@ By hand, one part takes the author about one to two hours. Most of the AI's time
 | **Marks and layout** | the finished page is read back; collisions are repaired or named | good, not perfect: the AI has to look at every page, and so do you |
 | **Cues** | nothing can check taste; every choice has a reason in the record | before the AI has looked, the scripts pick the line listeners hear as the main one in about 76 of 100 cue measures |
 
-Not tested yet: a whole orchestra's parts made by an AI in one chat. The most so far is eight.
+**A whole orchestra in one chat** works: 165 measures, 26 staves, 29 parts, 77 pages, every note right in both runs. Two things to know. Both models reached the end of their context once on the way and went on from the files; since version 2027-01-01.2 the skill helps them with that. And the cues are good, not final. Against four parts the composer had made by hand: about 86 of 100 cue measures stand where he wants one, in 83 of 100 of these with the instrument he would cue, and about 12 of 100 that he needs are missing.
 
 ## Running the scripts yourself
 

@@ -62,7 +62,7 @@ import survey_score
 LEFT_TO_AI = "left to the AI by the composer"   # the end of a remark on a decision he left to the AI ("delegated")
 # remarks that say how a rule wrote something: to be looked at on the page, nothing to decide (make_parts.py)
 BY_RULE = ("each instrument is named where the player goes over to it", "the cues are the file's own", "repeats and jumps: ",
-           "written in one octave", "spans more than the staff can hold", "crosses the middle line of the staff")
+           "written in one octave", "cue ends the gesture before", "spans more than the staff can hold", "crosses the middle line of the staff")
 
 
 def measures_text(numbers):
@@ -132,6 +132,35 @@ def staff_positions(src, dest, cue, dest_staff=None, clef=None):
         if not got:
             empty.append(m)
     return positions, empty, chords
+
+
+SEMITONE = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+
+
+def tail_first(src, cue):
+    """Does the cue begin with a note that only ends the gesture before (cue-decisions.md 2.8)? The line sounds up to the
+    barline before the cue, and its next note stands more than an octave away, or an octave after a rest. At least three
+    notes have to be left. Returns {measure: [1]} for "leave_out", or {}."""
+    first = cue["measures"][0]
+    line = lambda m: make_part.source_events(src.find("measure[@number='%d']" % m), cue.get("staff"), cue.get("voice"))
+    top = lambda ev: max(int(n.findtext("pitch/octave")) * 12 + SEMITONE[n.findtext("pitch/step")] + int(float(n.findtext("pitch/alter") or 0))
+                         for n in ev if n.find("pitch") is not None)
+    sounds = lambda ev: any(n.find("pitch") is not None for n in ev)
+    if src.find("measure[@number='%d']" % (first - 1)) is None:
+        return {}
+    try:
+        before, here = line(first - 1), line(first)
+        after = [ev for m in cue["measures"][1:] for ev in line(m)]
+    except SystemExit:                                  # (voices that cannot be read as one line: in the measure before the cue that is no fault)
+        return {}
+    if not before or not here or not sounds(before[-1]) or not sounds(here[0]) or any(n.find("tie[@type='start']") is not None for n in here[0]):
+        return {}
+    after = here[1:] + after
+    notes = [k for k, ev in enumerate(after) if sounds(ev)]
+    if len(notes) < 3 or notes[0] >= len(here) - 1:
+        return {}
+    leap = abs(top(after[notes[0]]) - top(here[0]))
+    return {str(first): [1]} if leap > 12 or (leap == 12 and notes[0] > 0) else {}
 
 
 def fills(src, cue):
@@ -557,6 +586,11 @@ def draft(root, piece, name):
             after = dest.find("measure[@number='%d']" % (cue["measures"][-1] + 1))
             enters = sorted({int(n.findtext("staff") or 1) for n in after.findall("note") if n.find("rest") is None}) if after is not None else []
             on = cue["dest_staff"] = own_staff if not enters or own_staff in enters else enters[0]
+        tail = {} if "leave_out" in changed else tail_first(src, cue)
+        if tail:
+            cue["leave_out"] = tail
+            remarks.append("m. %d: the first note of the %s cue ends the gesture before (the line goes on more than an octave away): a rest stands for it (\"leave_out\": {} in `adjust` keeps the note)"
+                           % (cue["measures"][0], cue["label"]))
         _, _, chords = staff_positions(src, dest, cue, on, clef)
         if players:                             # a shared staff: the line of one player
             cue["pick"] = "bottom" if cue["_player"] == players[1] else "top"

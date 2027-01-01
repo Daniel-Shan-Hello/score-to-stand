@@ -1,7 +1,7 @@
 {
   "name": "score-to-stand",
   "displayName": "Score to Stand",
-  "version": "2027-01-01",
+  "version": "2027-01-01.2",
   "description": "Make the orchestral parts of your piece from its full score: page turns a player can make, cues written in, long rests counted together, every note checked against the score. For orchestra, ensemble and chamber music. Needs the score as MusicXML; renders with MuseScore Studio 4.",
   "author": {
     "name": "Yuyang (Daniel) Shan",

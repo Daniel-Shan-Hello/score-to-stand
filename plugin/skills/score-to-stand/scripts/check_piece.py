@@ -93,7 +93,11 @@ def reasons_for_line(piece, first, last, source, staff=None, parts=None, label=N
             by_label.append(j)
         if not its or any(l and l["source"] == source and (staff is None or l.get("staff") in (None, staff)) for l in its):
             out.append(j)
-    return out or by_label or [j for j in of_the_part if about(j) == "cue_lines"] or of_the_part
+    found = {}                                          # (one reason once: two records can say the same of overlapping measures)
+    for j in out or by_label or [j for j in of_the_part if about(j) == "cue_lines"] or of_the_part:
+        if j["reason"] not in found or j.get("confirmed") and not found[j["reason"]].get("confirmed"):
+            found[j["reason"]] = j
+    return list(found.values())
 
 
 def together_settled(piece, name):
@@ -347,7 +351,7 @@ def problems(piece, root=None):
     pt = piece.get("played_together")
     if pt is not None and not text(pt):
         if isinstance(pt, dict) and all(text(v) for v in pt.values()):
-            part_names('"played_together"', pt)
+            part_names('"played_together"', list(pt))
         else:
             out.append('"played_together": what the composer answered ("as the score has them"), or {"part name": "..."}')
     if "full_pages" in piece:

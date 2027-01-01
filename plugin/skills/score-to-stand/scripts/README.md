@@ -13,6 +13,7 @@ Started by hand, in the order of the steps:
 | `check_piece.py` | the piece file: shape of every key, part names, staves, measures |
 | `change_parts.py` | a part renamed, or several percussion staves joined for one player, in every field of the piece file |
 | `make_parts.py` | step 4: all parts of a piece file, and `review.md`. Several side by side (`--jobs`), in portions where a command may run only for some minutes (`--minutes`). A part whose plan has not changed is not rendered again |
+| `job_status.py` | where a job stands, read from its files: after a session that was cut short or whose context was shortened |
 | `look.py` | step 5: the pages as pictures, two side by side, only of the parts that have changed since |
 | `draft_pdf.py` | step 3: one PDF with the draft of all parts and the numbered questions (`"ask"` in the piece file), the places they are about coloured on the pages |
 | `deliver.py` | step 6: the zip for the composer and `Record of decisions.pdf`. Stops where he has not answered |

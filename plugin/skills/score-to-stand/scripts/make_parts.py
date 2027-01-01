@@ -41,6 +41,7 @@ with the parts that are left. A run that was cut off keeps every part it had fin
 Requires: MuseScore 4 (see references/rendering-musescore.md) and pdfplumber.
 """
 import argparse
+import collections
 import concurrent.futures
 import contextlib
 import glob
@@ -66,6 +67,9 @@ import draft_plan
 import score_shape
 
 LEFT = draft_plan.LEFT_TO_AI
+IN_REVIEW = re.compile(r"not confirmed|was chosen by the AI|Decided by the AI|keeps the top notes|crosses the middle line|spans more than the staff|ends the gesture before")
+# lines that several parts have word for word: the joined review gives them once, with the parts
+SHARED = re.compile(r"  - (?:not confirmed: |mm?\. [\d, -]+: the .+ cue (?:crosses|spans|only holds|ends the gesture)|the key change of )")
 SETTLE = "- To settle (%d; faults first, then open questions, then proposals nobody has confirmed):"
 BY_EYE = "- To check by eye (%d; on the page, or against the score):"
 # what render_part.py leaves unresolved and is a fault (something is not on the page as the part has it); the rest is layout
@@ -152,6 +156,41 @@ def room_for():
     except (OSError, StopIteration, ValueError):
         n = min(n, 2)
     return max(1, min(n, 6))
+
+
+ON_THE_PAGE = re.compile(r"ON THE PAGE|crowded|past the right margin|stand so close|did not settle|was not placed|glissando is cut|stands alone on its line|no rest|, [\d.]+ seconds")
+
+
+def in_short(job_dir, names):
+    """The first lines of the joined review, from the records of the parts: what is wrong, what is open, which places of the
+    pages need a look. Whoever comes back to the job reads this and not the whole file."""
+    records = {}
+    for n in names:
+        f = os.path.join(job_dir, draft_plan.file_name(n), "record.json")
+        if os.path.exists(f):
+            r = json.load(open(f, encoding="utf-8"))
+            if "pages" in r:                            # (a part that was not made has no more than its name)
+                records[n] = r
+    agree = [n for n, r in records.items() if r.get("notes", "").startswith("notes agree")]
+
+    def rows(pick):
+        """One line for what several parts have: a text over a rest stands in many of them, over rests of different lengths."""
+        found = {}
+        for n, r in records.items():
+            for l in pick(r):
+                l = re.sub(r" stands over the rest of mm?\. [\d-]+; does this part need it\? \(cue-decisions\.md 7\)", "", l)
+                l = re.sub(r" \(look at these: [^()]*\)| \(cue-decisions\.md [\d.]+\)", "", l)
+                found.setdefault(l if len(l) < 220 else l[:215].rsplit(" ", 1)[0] + " ...", []).append(n)
+        return ["  - %s: %s" % (", ".join(ns), l) for l, ns in found.items()]
+    lists = [("Faults", rows(lambda r: r.get("faults", []))),
+             ("Open questions", rows(lambda r: [l for l in r.get("settle", []) if not l.startswith("not confirmed")])),
+             ("Places to look at on the pages", rows(lambda r: [l for l in r.get("look", []) if ON_THE_PAGE.search(l)]))]
+    out = ["## In short", "", "- %d of %d parts made, %d pages. The notes agree with the score in %s." % (
+        len(records), len(names), sum(r["pages"] for r in records.values()), "all of them" if len(agree) == len(records) else
+        "%d; NOT in %s" % (len(agree), ", ".join(n for n in records if n not in agree)))]
+    for what, found in lists:
+        out += ["- %s: %s" % (what, "%d" % len(found) if found else "none.")] + found
+    return out + [""]
 
 
 def main():
@@ -276,7 +315,9 @@ def main():
             continue
         keep(pending)
         pending = (name, folder, len(out))
-        print("== %s\n%s" % (name, said), end="", flush=True)
+        lines = said.splitlines(keepends=True)
+        told = [l for l in lines if not IN_REVIEW.search(l)]     # (what review.md lists anyway is counted here, not printed: 29 parts printed 48,000 characters)
+        print("== %s\n%s" % (name, "".join(told)) + ("   %d remarks on cues and proposals: in review.md\n" % (len(lines) - len(told)) if len(told) < len(lines) else ""), end="", flush=True)
         record = dict(name=name, failed=True)           # (until the part is made and its notes agree)
         out += ["## %s" % name, ""]
         if any(r.startswith("DOES NOT BUILD") for r in remarks):
@@ -613,21 +654,41 @@ def main():
             by_the_ai.setdefault(lines[j][4:], []).append(name)
             j += 1
         return lines[:i] + ["%s: %d, listed under \"Left to the AI\" at the end." % (BY_AI, j - i - 1)] + lines[j:]
-    by_the_ai = {}
+
+    def once(lines, name):
+        """A part's record with the lines taken out into `shared` that other parts have as well, word for word."""
+        mine = [l for l in lines if l in several]
+        for l in mine:
+            shared.setdefault(l[4:], []).append(name)
+        if not mine:
+            return lines
+        k = max(i for i, l in enumerate(lines) if l in several)
+        rest = [l for l in lines[:k + 1] if l not in several]
+        return rest + ["  - %d that other parts have as well: under \"The same in several parts\" at the end" % len(mine)] + lines[k + 1:]
+    by_the_ai, shared, several = {}, {}, set()
     # review.md: the records of all parts, the new ones and those earlier runs left
     out = out[:head]
     piece_time = os.path.getmtime(a.piece)
     not_made, not_asked = [], []
+    texts = {}
+    for p in piece["parts"]:
+        if not ("skip" in p or p.get("in")):
+            earlier = os.path.join(a.job_dir, draft_plan.file_name(p["name"]), "review.md")
+            texts[p["name"]] = (sections[p["name"]] if p["name"] in sections else
+                                open(earlier, encoding="utf-8").read().split("\n") if os.path.exists(earlier) else [])
+    count = collections.Counter(l for t in texts.values() for l in set(t) if SHARED.match(l))
+    several = {l for l, n in count.items() if n > 1}
+    out += in_short(a.job_dir, list(texts))
     for p in piece["parts"]:
         if "skip" in p or p.get("in"):
             continue
         if p["name"] in sections:
-            out += gather(sections[p["name"]], p["name"])
+            out += gather(once(sections[p["name"]], p["name"]), p["name"])
             continue
         folder = os.path.join(a.job_dir, draft_plan.file_name(p["name"]))
         earlier = os.path.join(folder, "review.md")
         if os.path.exists(earlier):
-            lines = open(earlier, encoding="utf-8").read().split("\n")
+            lines = once(texts[p["name"]], p["name"])
             made = os.path.getmtime(earlier)
             out += gather(lines[:2] + ["- Made by an earlier run (%s)%s." % (time.strftime("%Y-%m-%d %H:%M", time.localtime(made)),
                                        "; the piece file has changed since: make the part again" if made < piece_time else "")] + lines[2:], p["name"])
@@ -645,6 +706,10 @@ def main():
         out += ["## Left to the AI", "", "What the composer left to the AI (see the top), decided by the AI: each decision once, with its reason "
                 "and the parts that have it. %d decisions in %d parts." % (len(by_the_ai), len({n for v in by_the_ai.values() for n in v})), ""]
         out += ["- %s (%s)" % (t, ", ".join(by_the_ai[t])) for t in sorted(by_the_ai, key=lambda t: (first(t), t))] + [""]
+    if shared:
+        first = lambda t: int((re.search(r"mm?\. (\d+)", t) or [0, 0])[1])
+        out += ["## The same in several parts", "", "Each once, with the parts that have it.", ""]
+        out += ["- %s (%s)" % (t, ", ".join(shared[t])) for t in sorted(shared, key=lambda t: (not t.startswith("not confirmed"), first(t), t))] + [""]
     if skipped:
         out += ["## Not made", ""] + ["- %s: %s" % s for s in skipped] + [""]
     out += ["The scripts do not see the page. Read every PDF once for collisions, spacing and page turns.", ""]

@@ -2847,6 +2847,11 @@ def take_player(part, numbers, player):
                     for st in x.findall("stem"):
                         x.remove(st)
     drop_unseen_voices(part)
+    for m in part.findall("measure"):                   # a rest stood high or low to make room for the other player's voice: in the middle again
+        if int(m.get("number")) in rep["voices_split"] and len({x.findtext("voice") for x in m.findall("note") if x.find("cue") is None}) == 1:
+            for r in m.iterfind("note/rest"):
+                for x in r.findall("display-step") + r.findall("display-octave"):
+                    r.remove(x)
     rep["dynamics_set_at_the_note"] = dynamics_to_notes(part, others)
     rep["hairpins_kept_to_the_notes"] = hairpins_to_notes(part, others)
     rep["marks_of_other_player"] = sorted(set(rep["marks_of_other_player"]))

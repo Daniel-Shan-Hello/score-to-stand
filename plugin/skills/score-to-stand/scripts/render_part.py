@@ -709,6 +709,9 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
         s, dashed = re.subn(r"(<TextLine>)(?!\s*<lineStyle>)", r"\1<lineStyle>dashed</lineStyle>", s)
         if dashed:
             done.append("%d line(s) drawn in dashes" % dashed)
+        s, joined = pedals_with_their_dashes(s)
+        if joined:
+            done.append("%d pedal mark(s) and the dashes after them made one line" % joined)
         if len({sec["pitched"] for sec in sections}) > 1:
             # A part that goes between unpitched percussion and a pitched instrument (a vibraphone).
             # MuseScore draws a clef change only when the clef suits the instrument at that
@@ -1691,7 +1694,33 @@ def names_after_letters(text, render, systems, pdf, sp, names, letters, frame=0.
                                not_in_place={str(m): v for m, v in off.items() if max(abs(v[0]), abs(v[1])) > 0.7})
 
 
-def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), balance=False, first_measure=1):
+def pedals_with_their_dashes(s):
+    """"Ped. - - - *" that the score draws as a pedal mark without a line and a line of dashes over the same notes: MuseScore
+    sets the two at heights of their own, the dashes above the mark. One pedal mark with a dashed line has them in one row.
+    Done only where every such line has its pedal mark at both ends. Returns (the text, how many)."""
+    flat = lambda x: re.sub(r"\s+", "", x)
+    line = r"\s*<Spanner type=\"TextLine\">\s*<TextLine>(?:(?!</TextLine>).)*</TextLine>\s*<next>(?P<a>(?:(?!</next>).)*)</next>\s*</Spanner>"
+    mark = r"(?P<mark>\s*<Spanner type=\"Pedal\">\s*<Pedal>(?:(?!</Pedal>).)*<lineVisible>0</lineVisible>(?:(?!</Pedal>).)*</Pedal>\s*<next>(?P<b>(?:(?!</next>).)*)</next>\s*</Spanner>)"
+    ends = [r"\s*<Spanner type=\"TextLine\">\s*<prev>(?P<a>(?:(?!</prev>).)*)</prev>\s*</Spanner>",
+            r"(?P<mark>\s*<Spanner type=\"Pedal\">\s*<prev>(?P<b>(?:(?!</prev>).)*)</prev>\s*</Spanner>)"]
+    count = [0, 0]
+
+    def one(k):
+        def put(m):
+            if flat(m.group("a")) != flat(m.group("b")):
+                return m.group(0)
+            count[k] += 1
+            return m.group("mark").replace("<lineVisible>0</lineVisible>", "<lineVisible>1</lineVisible><lineStyle>dashed</lineStyle>"
+                                           "<endText>&lt;sym&gt;keyboardPedalUp&lt;/sym&gt;</endText>")       # (with a line, MuseScore leaves the sign at the end out)
+        return put
+    out = s
+    for k, (x, y) in enumerate(((line, mark), ends)):
+        out = re.sub(x + y, one(k), out, flags=re.S)
+        out = re.sub(y + x, one(k), out, flags=re.S)
+    return (out, count[0]) if count[0] and count[0] == count[1] else (s, 0)
+
+
+def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), balance=False, first_measure=1, foot=0.0):
     """The last step: the room between the systems of each page, and footnotes.
 
     balance: the distances between systems are changed so that the clear height between them is
@@ -1699,7 +1728,8 @@ def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), bal
     (a composer spaces a page by hand in this way; MuseScore makes the distances between the
     staves equal). The first and the last system of a page stay where they are.
     footnotes: [[measure, text]]: the text goes to the foot of the page that holds the measure;
-    the systems of that page move together to make room for it.
+    the systems of that page move together to make room for it. foot: where the staves of a full
+    page end (stand.foot_of); on a last page with room left, a footnote goes down to it.
 
     Both are done with fixed distances between systems (MuseScore's fixed spacers), set from a
     measurement of the printed page and corrected once after the page is printed again."""
@@ -1716,10 +1746,11 @@ def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), bal
     target, home = {}, {}                                   # first measure of a system -> distance to the next system (pt); page -> its last system
     for page, group in sorted(pages.items()):
         reserve = sum(len(lines) for _, lines in notes.get(page, [])) * FOOTNOTE_LINE_PT
+        room = max(0.0, foot - group[-1][0]["y1"]) if page == max(pages) else 0.0       # (the other pages are spread to the foot afterwards)
         if reserve:
             # the last system moves up until what it prints under its staff stands 1.5 staff
             # spaces clear of the note, which ends where the page ends
-            reserve = max(0.0, reserve + 1.5 * sp + ink_below(pdf, group[-1]) - lower_border * sp)
+            reserve = max(0.0, reserve + 1.5 * sp + ink_below(pdf, group[-1]) - lower_border * sp - room)
         home[page] = group[-1]
         if len(group) < 2 or not (balance or reserve):
             continue
@@ -1744,7 +1775,7 @@ def finish_pages(text, render, systems, pdf, sp, lower_border, footnotes=(), bal
     box = {s[0]["first"]: s[0]["y1"] - s[0]["y"] for s in systems}
     gaps = {first: (d - box[first]) / sp for first, d in target.items()}
     placed = {}                                             # measure of a footnote -> [x, y] in staff spaces
-    limit = {page: home[page][0]["y1"] + lower_border * sp for page in notes}     # the foot of the page
+    limit = {page: max(home[page][0]["y1"], foot if page == max(pages) else 0.0) + lower_border * sp for page in notes}     # the foot of the page
     for page, items in notes.items():
         for measure, lines in items:
             placed[measure] = [0.0, 3.0]
@@ -3393,7 +3424,8 @@ def main():
         if base is not None and (plan.get("balance") or plan.get("footnotes")):
             border = re.search(r"<staffLowerBorder>([\d.]+)</staffLowerBorder>", open(style, encoding="utf-8").read())
             _, systems, page_layout = finish_pages(base, render, systems, pdf, sp_pt, float(border.group(1)) if border else 7.0,
-                                                   plan.get("footnotes", []), bool(plan.get("balance")), report.get("first_measure", 1))
+                                                   plan.get("footnotes", []), bool(plan.get("balance")), report.get("first_measure", 1),
+                                                   stand.foot_of(systems, open(style, encoding="utf-8").read(), per_page))
             if page_layout:
                 print("pages:", "given up: " + page_layout["given_up"] if "given_up" in page_layout else
                       "%d round(s)%s%s" % (page_layout["rounds"], ", room between systems evened out" if plan.get("balance") else "",

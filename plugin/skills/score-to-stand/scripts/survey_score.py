@@ -127,7 +127,8 @@ The piece file:
                    ...], "header": "Crash Cymbals, Triangle, Snare Drum (sticks and brushes)"}}: for a
                    percussion part, the instrument named over each entrance, the list under the
                    part name, and how many steps above the line of the staff the notes of an
-                   instrument stand (by its id in the score; 0 if not given). "to": {name: text}
+                   instrument stand (by its id in the score; 0 if not given; a step goes from a
+                   line to the next space, so 2 steps are one staff space). "to": {name: text}
                    replaces what "to ..." says for a name. The draft proposes names and list
                    ("proposed": true) and puts every note on the line; "lines": 5 says the staff
                    has five lines (a drum set), where the notes stand as the score puts them
@@ -1536,6 +1537,9 @@ def survey(score_path, given=None, start=None):
     if start and start.get("title_block"):
         piece["title_block"] = start["title_block"]
     piece["paper"] = said.get("paper", "10x13")
+    full = said.get("full_pages") or [e["name"] for e in parts if is_soloist(by_id[e["part_id"]]) and by_id[e["part_id"]]["staves"] > 1 and "in" not in e]
+    if full:                                    # five systems on every page of a solo keyboard part (house style 7.4)
+        piece["full_pages"] = list(full)
     if only:
         piece["only"] = list(only)
     if facts["metronome_in_brackets"]:          # an editor's metronome marks: left out unless the piece file keeps them (house style 12)
@@ -1943,7 +1947,7 @@ def questions(facts, piece, by_id, wanted):
                      "under the part name: %s; %s%s (`percussion`). %s" % (
                          name, ", ".join("m. %d %s" % (m, t) for m, t in p.get("instruments", [])) or "none found", p.get("header") or "nothing",
                          "a staff of five lines: its notes stand where the score puts them" if p.get("lines") == 5 else "its notes stand on the line of the staff",
-                         (", except " + ", ".join("%s (%+d steps)" % (k, v) for k, v in off.items())) if off and p.get("lines") != 5 else "",
+                         (", except " + ", ".join("%s (%+d steps, %g staff spaces)" % (k, v, v / 2) for k, v in off.items())) if off and p.get("lines") != 5 else "",
                          "Proposed by the scripts." if p.get("proposed") else "Decided by you."))
     for r in facts.get("percussion", {}).get("remarks", []):
         added.append("- percussion names: %s" % r)

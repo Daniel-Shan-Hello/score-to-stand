@@ -71,6 +71,7 @@ SETTLE = [
 ]
 BY_EYE = [
     (r"(mm?\. [\d-]+): the (.+?) cue (?:crosses the middle|spans more)", "Cues whose notes cross the middle of the staff. Can they be mistaken for notes to play?", "{1}, {0}"),
+    (r"(m\. \d+): the first note of the (.+?) cue ends the gesture before", "Cues that begin with a rest, because the first note there only ends the phrase before", "{1}, {0}"),
     (r"cues from a line with chords keep the top notes: (.+)", "Cues taken from chords, with the top notes only", "{0}"),
     (r"page turn after page (\d+), [\d.]+ seconds: no rest", "Page turns with no rest at the end of the page", "page {0}"),
     (r"page turn after page (\d+), ([\d.]+) seconds", "Page turns with less than five seconds of rest", "page {0} ({1} s)"),
@@ -93,15 +94,16 @@ BY_EYE = [
     (r"check\.txt.*?octave changes inside a cue in (.+?) \(look", "Cues that change their octave inside", "{0}"),
     (r"shared staff, (?:a|the) .*?: (.+)", "Two players on one staff: marks taken to be the other player's", "{0}"),
 ]
+MOVED = "the PDF of the score has it at"                 # (a text the file attaches to the wrong staff)
 HEAD = ["Record of decisions", "Parts", "Pages", "Paper", "Made from", "Checked against", "How you answered", "The cues were left to the AI",
         "Decided by", "You", "AI", "Rule", "Reason", "Measures", "Decision", "Cue from", "For the parts", "all", "Topic", "Look at this first",
         "Printing and page turns", "Made with", "Part", "On the stand", "Rest at the page turns, in seconds", "after page", "no turn", "none",
         "Pages with a dash between them lie side by side.", "cover",
         "\"cover\": the PDF begins with a cover page, so that the pages lie like this printed on both sides of the paper, on one side, or bound. Print it with the rest. "
-        "(The MuseScore file begins with the music.)",
+        "Pages are counted without it: page 2 of such a part is the third page of its PDF. (The MuseScore file begins with the music.)",
         "A part of two pages goes on two sheets, or on the inside of a folded one, not on the two sides of one sheet.",
         "Decided for all parts", "Which instrument is cued", "Where long rests get a cue", "Cues", "Decided for this part", "Look at these places on the page",
-        "Seen on the pages by the AI", "Nothing is open.", "No cues.",
+        "Seen on the pages by the AI", "Nothing is open.", "No cues.", "cover pages", "all but", MOVED,
         "\"You\": you said it or agreed to it. \"AI\": the AI decided it by reading the music, and nobody has confirmed it. \"Rule\": it follows from a rule of the house style, "
         "and the AI has noted nothing about it. Anything can still be changed: name the part, the measure and what you want.",
         "Faults the scripts found. They have to be repaired or explained before the parts are used", "Other remarks of the scripts",
@@ -176,7 +178,7 @@ class Fonts:
                 if small is None:
                     return set()
                 font = TTFont(name, small)
-            has = {c for c in wanted if ord(c) in font.face.charToGlyph}
+            has = {c for c in wanted if font.face.charToGlyph.get(ord(c))}      # (glyph 0 is the empty box: some Liberation Sans give it for a flat sign)
             if has:
                 pdfmetrics.registerFont(font)
                 self.chain[bold].append((name, has))
@@ -251,6 +253,7 @@ class Page:
         self.c, self.width, self.fonts, self.title, self.page = canvas.Canvas(path, pagesize=(self.W, self.H)), stringWidth, fonts, title, 1
         self.c.setTitle(title)
         self.y = self.H - self.TOP
+        self.held = []                              # headings that wait for what stands under them, so that none ends a page
 
     def measure(self, text, size, bold):
         return sum(self.width(t, f, size) for f, t in self.fonts.runs(text, bold))
@@ -306,6 +309,7 @@ class Page:
     def text(self, text, size=9.5, bold=False, indent=0, gray=0.0, after=3, keep=0):
         lead = size * 1.35
         lines = self.wrap(text, self.W - 2 * self.SIDE - indent, size, bold)
+        self.begin(min(len(lines), 3) * lead + keep)
         self.room(min(len(lines), 3) * lead + keep)
         for l in lines:
             self.room(lead)
@@ -314,8 +318,19 @@ class Page:
         self.y -= after
 
     def heading(self, text, level=1):
+        self.held.append((text, level))
+
+    def begin(self, height):
+        """Before anything is printed: the headings that wait, on the next page with it where the first `height` points of it
+        have no room under them here."""
+        held, self.held = self.held, []
+        if held and self.y - height - sum({0: 31, 1: 42, 2: 24}[level] for _, level in held) < self.FOOT:
+            self.new_page()
+        for text, level in held:
+            self.draw_heading(text, level)
+
+    def draw_heading(self, text, level):
         size = {0: 20, 1: 14, 2: 11}[level]
-        self.room(size + (90 if level == 1 else 60))
         self.y -= {0: 0, 1: 16, 2: 7}[level]
         self.text(text, size, True, after=2 if level else 4)
         if level == 1:
@@ -327,6 +342,7 @@ class Page:
     def bullet(self, text, size=9.5):
         lead = size * 1.35
         lines = self.wrap(text, self.W - 2 * self.SIDE - 12, size)
+        self.begin(min(len(lines), 2) * lead)
         self.room(min(len(lines), 2) * lead)
         for i, l in enumerate(lines):
             self.room(lead)
@@ -365,14 +381,19 @@ class Page:
                 self.c.setStrokeGray(0.8)
                 self.c.setLineWidth(0.4)
                 self.c.line(self.SIDE, self.y, self.W - self.SIDE, self.y)
+        # (the head of a table, and a heading before it, stand with the first row: all of it, or four lines of a long one)
+        first = max([len(self.wrap(str(t), w - 2 * pad, size)) for t, w in zip(rows[0], widths)] or [1]) if rows else 0
+        height = ((first if first <= 12 else 4) * lead + 2 * pad) + (2 * lead + 2 * pad if head else 0)
+        self.begin(height)
         if head:
-            self.room(5 * lead)
+            self.room(max(5 * lead, height))
             row(head, True, True)
         for r in rows:
             row([str(x) for x in r], False, False)
         self.y -= 6
 
     def save(self):
+        self.begin(0)
         self.foot()
         self.c.save()
 
@@ -460,7 +481,8 @@ def decisions(piece, parts, plans):
         told = lambda field, m: any(check_piece.about(j) == field and touch(j, m, m) for j in mine)
         for m, t in piece.get("text_remove", {}).get(name, []):
             if not told("text_remove", m):
-                rows.append((m, spans([m]), "Text left out", '"%s"' % t, "", ""))
+                to = next((mv["to"] for mv in piece.get("text_move", []) if (mv["measure"], mv["text"]) == (m, t) and name in mv["from"]), None)
+                rows.append((m, spans([m]), "Text left out", '"%s"' % t, "", (MOVED, ", ".join(to)) if to else ""))
         for m, beat, t in piece.get("dynamics_add", {}).get(name, []):
             if not told("dynamics_add", m):
                 rows.append((m, spans([m]), "Dynamic from the PDF of the score, missing in its file", t, "", ""))
@@ -549,7 +571,7 @@ def general_rows(piece, parts, say):
     for j in piece.get("judged", []):                   # what the AI decided on anything else for all parts
         if check_piece.about(j) not in ("cue_lines", "landmarks", "text") and j.get("part") not in [p["name"] for p in piece["parts"]]:
             what = ('"%s" (%s): ' % (j["text"], at(j["measures"])) if j.get("text") else at(j["measures"]) + ": ") + j["decision"]
-            rows.append(("Text over rests" if check_piece.about(j) == "text_remove" else "Other decisions", "%s. %s" % (what, j["reason"]), "You" if j.get("confirmed") else "AI"))
+            rows.append(("Text over rests" if check_piece.about(j) == "text_remove" else "Other decisions", "%s. %s" % (what.rstrip(". "), j["reason"]), "You" if j.get("confirmed") else "AI"))
     return rows
 
 
@@ -607,13 +629,20 @@ def main():
     title = " ".join(x for x in (block.get("title"), block.get("movement")) if x) or os.path.splitext(os.path.basename(a.score))[0]
     cue_lines, marks, own = decisions(piece, wanted, plans)
     seen = piece.get("seen", [])
-    everyone = lambda names: say("all") if len(names) == len(wanted) and len(wanted) > 1 else ", ".join(names)
+
+    def everyone(names):
+        """The parts a row is about: "all", "all but ..." where that is shorter, or their names."""
+        others = [n for n in wanted if n not in names]
+        if not others and len(wanted) > 1:
+            return say("all")
+        return "%s %s" % (say("all but"), ", ".join(others)) if 0 < len(others) < len(names) / 2 and len(names) > 3 else ", ".join(names)
 
     def write(page):
         rows = general_rows(piece, wanted, say)
         page.heading(title, 0)
         page.text("%s%s" % (say("Record of decisions"), ". " + block["composer"] if block.get("composer") else ""), 11, gray=0.3, after=8)
-        facts = [(say("Parts"), "%d. %s: %d" % (len(wanted), say("Pages"), sum(records[n]["pages"] for n in wanted))),
+        covers = sum(bool(records[n].get("cover")) for n in wanted)
+        facts = [(say("Parts"), "%d. %s: %d%s" % (len(wanted), say("Pages"), sum(records[n]["pages"] for n in wanted), " + %d (%s)" % (covers, say("cover pages")) if covers else "")),
                  (say("Paper"), PAPERS[piece.get("paper", "10x13")]), (say("Made from"), os.path.basename(a.score))]
         facts.append((say("Made with"), check_piece.version()))
         if piece.get("checked_against"):
@@ -648,7 +677,7 @@ def main():
                 page.text(say(s), 9.5, True, after=1, keep=16)
                 last = s
             page.bullet("%s: %s" % (everyone(names), cases))
-        if not asked:
+        if not asked and not [x for x in seen if not x.get("part")]:
             page.text(say("Nothing is open."))
         for x in [x for x in seen if not x.get("part")]:
             page.bullet((at(x["measures"]) + ": " if x.get("measures") else "") + x["text"])
