@@ -77,6 +77,8 @@ The plan (JSON):
                    voice in that measure (the end of a trill) are not printed: a program can
                    hold such a note for playback and hide it on the page, and the file does not
                    say that it is hidden (from grace_after_remove in the piece file)
+    clefs_add      [[part id, measure, staff, beat, clef], ...]: clef changes that the score PDF shows
+                   and the file has lost (page_clefs.py)
     clef_time      [[measure, staff, beat, to beat], ...]: a clef change inside a measure that
                    the score PDF draws before the notes at another beat: it goes there (beats
                    from 0 in quarter notes)
@@ -125,6 +127,8 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan_rests
+import page_clefs
+import score_shape
 from part_from_score import *      # noqa: F401,F403  (the other scripts reach what is in there as make_part.read_score and so on)
 from part_from_score import _FILLERS, _PLAYBACK      # noqa: F401
 
@@ -653,6 +657,44 @@ def bracketed_metronomes(root):
     return [[k, v] for k, v in sorted(found.items())]
 
 
+BEATS = {"whole": 4, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25}
+METRONOME = re.compile(r"(?P<before>.*?)(?P<open>[(\[]?)\s*(?P<unit>whole|half|quarter|eighth|16th)(?P<dot>\.?)\s*=\s*(?P<number>(?:c\.\s*|ca\.\s*)?\d+(?:\s*[-\u2013]\s*\d+)?)\s*(?P<close>[)\]]?)\s*$")
+
+
+def tempo_mark(root, num, beat, text):
+    """Writes a tempo mark into the first staff, as the score would have it: words, a metronome mark ("quarter. = 144"),
+    or both. A metronome mark that the file has at that moment goes, in every staff, and so do words that the new mark says."""
+    first = root.find("part")
+    m = first.find("measure[@number='%d']" % num)
+    if m is None:
+        raise SystemExit("the piece file puts a tempo mark in m. %s; the score has no such measure" % num)
+    said = " ".join(text.split()).lower()
+    for p in root.findall("part"):
+        for x in p.findall("measure[@number='%d']" % num):
+            for d in list(x.findall("direction")):
+                here = abs((onset_of(x, d) + int(d.findtext("offset") or 0)) / divisions(p) - beat) < 0.01
+                words = " ".join(words_text(d).split()).lower().strip(" ()[]")
+                if here and d.find(".//rehearsal") is None and (d.find(".//metronome") is not None or words and words in said):
+                    x.remove(d)
+    hit, d = METRONOME.match(text), ET.Element("direction", placement="above")
+    bold = lambda t: sub(sub(d, "direction-type"), "words", t).set("font-weight", "bold")
+    if not hit:
+        bold(text)
+    else:
+        if (hit.group("before") + hit.group("open")).strip():
+            bold(hit.group("before") + hit.group("open"))
+        mark = sub(sub(d, "direction-type"), "metronome")
+        sub(mark, "beat-unit", hit.group("unit"))
+        if hit.group("dot"):
+            sub(mark, "beat-unit-dot")
+        sub(mark, "per-minute", hit.group("number"))
+        if hit.group("close"):
+            bold(hit.group("close"))
+        number = int(re.search(r"\d+", hit.group("number")).group(0))
+        sub(d, "sound").set("tempo", "%g" % (number * BEATS[hit.group("unit")] * (1.5 if hit.group("dot") else 1)))
+    put_at_time(m, d, int(round(beat * divisions(first))), first=True)
+
+
 def add_marks(root, said):
     """Write into a parsed score what the piece file adds to it for every part, so that all that
     reads the score afterwards finds it as if the score had it. `said` is a piece file or a plan.
@@ -666,8 +708,10 @@ def add_marks(root, said):
                        (an editor's, often the tempo of the playback) are taken out of every
                        staff; what they say of the tempo stays, unseen, where it stood (the
                        pages are planned with it). "keep", or nothing: they stay as the score has them
+    "tempo_marks":     [[measure, beat, "Allegro giusto (quarter. = 144)"], ...]: tempo marks that the page of
+                       the score has and its file has lost or has otherwise (tempo_mark)
 
-    Both go into the first staff; make_part copies such text into every part. Done once per
+    They go into the first staff; make_part copies such text into every part. Done once per
     parsed score, however often it is called."""
     if root.get("marks-added"):
         return
@@ -692,6 +736,8 @@ def add_marks(root, said):
                         m.remove(d)
                         for snd in d.findall("sound"):      # the tempo it sets, for the length of the measures
                             m.insert(at, snd)
+    for num, beat, text in said.get("tempo_marks") or []:
+        tempo_mark(root, int(num), beat, text)
     marks = said.get("rehearsal_marks")
     if marks:
         for p in root.findall("part"):
@@ -716,6 +762,7 @@ def add_marks(root, said):
 
 def make_part(score_path, plan):
     root = read_score(score_path)
+    clefs_added, clefs_not_added = page_clefs.add_to(root, plan.get("clefs_add", []))
     know_staff_names(root)
     # a section on several staves of the score: they are the staves of this part (join_section)
     section = own_section(root, plan)
@@ -1558,7 +1605,7 @@ def make_part(score_path, plan):
     report = dict(measures=n, first_measure=first_measure, repeat_measures=repeats, staves=staves, section=section, section_marks=marks_homed, plays=len(play), cue_measures=sorted(cue_measures), multirests=multi, bar_rests=single,
                   marks=sorted(set(ev["rehearsal"]) | set(ev["tempo"])
                                | ((set(ev["key"]) - {x["measure"] for x in keys_moved}) | {x["to"] for x in keys_moved} if plan.get("shows_key", True) else set())),
-                  letters=sorted(ev["rehearsal"]),
+                  letters=sorted(set(ev["rehearsal"]) - ev["inside"]),
                   system_text_added=[dict(measure=a, what=b[1], from_part=c) for a, b, c in added],
                   lines_of_text_for_all=lines_for_all, stems_turned=stems_turned,
                   filling_rests_not_printed=sorted({m for p, m in _FILLERS.get(id(root), (None, []))[1] if p in own_staves}),
@@ -1574,7 +1621,8 @@ def make_part(score_path, plan):
                   hairpins_from_the_middle=from_the_middle,
                   hairpins_shifted=hairpins_shifted, hairpins_not_shifted=hairpins_not_shifted,
                   arpeggios_through=arpeggios_joined, arpeggios_not_through=arpeggios_not_joined,
-                  clefs_timed=clefs_timed, clefs_not_timed=clefs_not_timed,
+                  clefs_timed=clefs_timed, clefs_not_timed=clefs_not_timed, clefs_added=clefs_added, clefs_not_added=clefs_not_added,
+                  tuplets_joined=score_shape.joined_tuplets(root, plan["part_id"]),
                   grace_notes_after_left_out=graces_left_out, grace_notes_after_not_found=graces_not_found,
                   fermata_rests=held_rests, lines_ended_before_a_rest=lines_ended,
                   orphan_line_ends_removed=lines_tidied[0], unpaired_lines_ended=lines_tidied[1], clefs_already_in_force_dropped=clefs_dropped, clefs_moved_to_entrance=clefs_moved, key_signatures_dropped=keys_dropped, cue_ties_cut=sorted(set(ties_cut)), long_measures_of_rest_shortened=shortened,
@@ -1604,6 +1652,8 @@ def same_words(a, b):
 # lines on the first page that speak of the score and not of the music: no part prints them
 ABOUT_THE_SCORE = re.compile(r"(?:(?:full|transposed|transposing|concert|concert pitch|study|miniature|condensed|short|conductor['\u2019]?s?)\s+)?score(?:\s+in\s+c)?"
                              r"|c[ -]score|partitur|partitura|partition|\u603b\u8c31|\u7e3d\u8b5c", re.I)
+
+RIGHTS = re.compile(r"\u00a9|\bCC(?:0|[ -]BY)\b|creative commons|public domain|copyright|\(c\)\s*\d{4}|all rights reserved", re.I)     # (a licence is no line under the title)
 
 
 ACCENTS = ("sf", "sfz", "sffz", "sfp", "sfpp", "sfzp", "fz", "fp", "rf", "rfz")      # dynamics that say how one note is struck
@@ -1659,7 +1709,7 @@ def title_block(root):
                and not (furniture(c) and not c.findtext("credit-type"))]
     # the lines of a credit stay lines ("Hank Levy" / "Arr. ..."), the spaces within a line single
     words = lambda c: "\n".join(" ".join(l.split()) for l in "".join(w.text or "" for w in c.findall("credit-words")).split("\n") if l.strip())
-    credits = [c for c in credits if not ABOUT_THE_SCORE.fullmatch(words(c).strip(" ()[]."))]
+    credits = [c for c in credits if not ABOUT_THE_SCORE.fullmatch(words(c).strip(" ()[].")) and not RIGHTS.search(words(c))]
     size = lambda c: float(c.find("credit-words").get("font-size") or 0)
     height = lambda c: float(c.find("credit-words").get("default-y") or 0)
     page_h = float(root.findtext("defaults/page-layout/page-height") or 0)
@@ -1690,6 +1740,13 @@ def title_block(root):
     composer = on_page if "\n" in on_page else root.findtext("identification/creator[@type='composer']") or on_page
     sub_credit = next((c for c in credits if c.findtext("credit-type") == "subtitle"), None)
     loose = [c for c in credits if not c.findtext("credit-type") and words(c) and (not page_h or height(c) > 0.8 * page_h)]
+    # a line at the right edge is the composer's name (Dorico gives it no type), one at the left edge the
+    # lyricist's: beside the lines in the middle of the page, neither is a title
+    side = lambda c: c.find("credit-words").get("justify")
+    if any(side(c) == "center" for c in loose) or title:
+        right = [words(c) for c in sorted(loose, key=height, reverse=True) if side(c) == "right"]
+        composer = composer or (right[0] if right else "")
+        loose = [c for c in loose if side(c) not in ("left", "right")]
     least = size(sub_credit) if sub_credit is not None else 0.7 * max([size(c) for c in loose] or [0])
     loose = sorted((c for c in loose if size(c) >= least), key=height, reverse=True)
     movement = ""
@@ -1713,6 +1770,12 @@ def title_block(root):
             movement = words(c)
             break
     title = title or work or mvt
+    if re.fullmatch(r"(?:Flow|Partie|Flusso|Flujo|Fluxo|Flux|\u4e50\u6d41|\u6d41)\s*\d+", flow):
+        flow = ""                               # (the name Dorico gives a flow nobody has named)
+    if re.fullmatch(r"Flow\s*\d+", mvt):
+        mvt = ""
+    if re.fullmatch(r"(?:Untitled Project|Untitled score|\u65e0\u6807\u9898\u9879\u76ee)\s*\d*", work, re.I) and title:
+        work = ""
     if not movement and flow and not same_words(flow, title):
         movement = flow
     if not movement and mvt and not same_words(mvt, title) and work:
@@ -1814,6 +1877,7 @@ def structure_of(root):
     has a note."""
     names = {" ".join((sp.findtext("part-name") or "").split()).lower() for sp in root.iter("score-part")} - {""}
     rehearsal, tempo, other, key, fermata, repeat, marked, jump = {}, {}, {}, set(), set(), set(), set(), set()
+    inside = set()                              # the letters that stand over a beat inside their measure, not at its barline
     first, n = measure_numbers(root)
     for p in root.findall("part"):
         ms = p.findall("measure")
@@ -1834,6 +1898,7 @@ def structure_of(root):
                 for r in d.iter("rehearsal"):
                     if (r.text or "").strip():
                         rehearsal[num] = r.text.strip()
+                        (inside.add if onset_of(m, d) + int(d.findtext("offset") or 0) > 0 else inside.discard)(num)
                 words = [w for w in d.iter("words") if (w.text or "").strip()]
                 text = words_text(d)
                 if GP_WORDS.match(text):
@@ -1868,10 +1933,14 @@ def structure_of(root):
     sig_at = {k: s for k, (_, s) in lengths.items()}
     time = {k for k in sig_at if k > max(first, 1) and k - 1 in sig_at and sig_at[k] != sig_at[k - 1]}
     irregular = {k for k, (got, s) in lengths.items() if s is not None and got and got != s}
+    # a measure the score does not count, and a place where its numbers jump (score_shape): no rest runs over it
+    names = score_shape.labels(root)
+    irregular |= {k for k, x in names.items() if not x.isdigit()}
+    renumbered = {k for k, x in names.items() if x.isdigit() and names.get(k - 1, "").isdigit() and int(x) != int(names[k - 1]) + 1}
     # order: the measures as they are played, repeats and jumps followed (plan_rests.performance_order)
     form = form_of(root)
     return dict(measures=n, first=first, rehearsal=rehearsal, tempo=tempo, key=key, other=other, fermata=fermata, repeat=repeat,
-                pause=pause, time=time, irregular=irregular, jump=jump, form=form,
+                pause=pause, time=time, irregular=irregular, renumbered=renumbered, inside=inside, jump=jump, form=form,
                 order=plan_rests.performance_order(form, first, n))
 
 

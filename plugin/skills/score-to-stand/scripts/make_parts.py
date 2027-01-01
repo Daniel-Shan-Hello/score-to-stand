@@ -61,7 +61,9 @@ BY_AI = "- Decided by the AI, as the composer asked"
 sys.path.insert(0, HERE)
 import check_piece
 import make_part
+import page_clefs
 import draft_plan
+import score_shape
 
 LEFT = draft_plan.LEFT_TO_AI
 SETTLE = "- To settle (%d; faults first, then open questions, then proposals nobody has confirmed):"
@@ -186,6 +188,8 @@ def main():
            "all": "The composer went through all the questions."}.get(piece.get("answered"),
            "The piece file does not say how the composer answered (\"answered\"). If nobody has asked yet, these parts are drafts.")
     out = ["# Review", "", "Score: %s. Made from %s. %s." % (os.path.basename(a.score), os.path.basename(a.piece), check_piece.version()), "", how, ""]
+    if score_shape.labels(root):
+        out += [score_shape.two_counts(score_shape.labels(root)), ""]
     left = piece.get("delegated") or {}
     if left:
         out += ["Left to the AI by the composer: %s. The AI's decisions on this are no questions to him: each is listed once under "
@@ -493,6 +497,13 @@ def main():
             out.append("- Slurs raised over what they ran into: notes beamed across the staves, a rest of the other voice, a tuplet "
                        "(MuseScore keeps a slur clear of its own staff's notes only): %s."
                        % ", ".join("m. %d" % m for m in sorted({m for m, _ in layout["slurs_raised"]})))
+        for m, was, now in layout.get("tuplets_joined", []):
+            look.append("m. %d: a tuplet inside a tuplet is written as one, and its number is %s; the score shows %s there" % (m, now, was))
+        if layout.get("clefs_added"):
+            out.append("- Clef changes that the score PDF shows and its file has lost (piece file, `clefs_add`): %s." % ", ".join(
+                "m. %d%s %s" % (m, " beat %g" % (b + 1) if b else "", page_clefs.words(c)) for m, st, b, c in layout["clefs_added"]))
+        for m, st, b, c, why in layout.get("clefs_not_added", []):
+            faults.append("clef change of m. %d (%s) not added: %s" % (m, page_clefs.words(c), why))
         if layout.get("clefs_timed"):
             out.append("- Clef changes drawn where the score PDF has them (piece file, `clef_time`): %s." % ", ".join(
                 "m. %d, %s staff, before beat %g (the file: beat %g)" % (m, "upper" if st == 1 else "lower", to + 1, b + 1)

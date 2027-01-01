@@ -132,7 +132,9 @@ def split(root, bounds, pages):
                 c.set("page", "1")
             else:
                 new.remove(c)
-        words = [w.text.strip() for c in new.findall("credit") for w in c.iter("credit-words") if w.text and w.text.strip()]
+        # (what names the movement: not the rights at the foot of the page, its number, or a name)
+        words = [w.text.strip() for c in new.findall("credit") if c.findtext("credit-type") in (None, "title", "subtitle", "flow title")
+                 for w in c.iter("credit-words") if w.text and w.text.strip() and not w.text.strip().isdigit()]
         if a and words:
             mv = new.find("movement-title")
             if mv is None:                  # its place: after <work> and <movement-number>
@@ -207,6 +209,8 @@ def main():
         out = "%s.%d.musicxml" % (a.prefix, k)
         ET.ElementTree(new).write(out, encoding="UTF-8", xml_declaration=True)
         line = "written: %s%s" % (out, (", title on its page: \"%s\"" % words[0]) if words else "")
+        if not words and len(bounds) > 1:
+            line += ", no heading of its own in the file: see on its page which movement it is, and write that into title_block (\"movement\": \"II\")"
         if ranges:
             pdf = "%s.%d.pdf" % (a.prefix, k)
             cut_pdf(a.score_pdf, ranges[k - 1][0], ranges[k - 1][1], pdf)

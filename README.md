@@ -8,7 +8,7 @@
 
 One file, always the newest version. This is a *skill*: a folder of instructions and Python scripts for AI apps that can run programs, such as Claude and ChatGPT. It renders with [MuseScore Studio 4](https://musescore.org).
 
-> **Beta, version 2026-12-31.2.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
+> **Beta, version 2026-12-31.3.** It works, and it still makes mistakes on a page now and then. Look through every part before a player gets it.
 
 ## What it does
 
@@ -96,7 +96,7 @@ By hand, one part takes the author about one to two hours. Most of the AI's time
 
 | | How it is checked | Where it stands |
 |---|---|---|
-| **Notes and rhythms** | each part is compared with the score, note by note, in both directions; where they differ, nothing is delivered | the strongest point: they agreed in all of the more than 200 parts of the test set (scores from Finale, MuseScore, Sibelius and Dorico) |
+| **Notes and rhythms** | each part is compared with the score, note by note, in both directions; where they differ, nothing is delivered | the strongest point: they agreed in all of the more than 300 parts of the test set (scores from Finale, MuseScore, Sibelius and Dorico). What an export has lost, a clef change or a tempo mark, only the score's PDF can show: give it along with the MusicXML |
 | **Marks and layout** | the finished page is read back; collisions are repaired or named | good, not perfect: the AI has to look at every page, and so do you |
 | **Cues** | nothing can check taste; every choice has a reason in the record | before the AI has looked, the scripts pick the line listeners hear as the main one in about 76 of 100 cue measures |
 

@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 
 import check_piece
 
-BY_PART = ("text_remove", "text_shift", "dynamics_add", "words_add", "hairpin_shift", "arpeggio_through", "clef_time", "grace_after_remove",
+BY_PART = ("text_remove", "text_shift", "dynamics_add", "words_add", "hairpin_shift", "arpeggio_through", "clef_time", "clefs_add", "grace_after_remove",
            "harp_pedals", "percussion", "cues", "rest_breaks", "system_breaks", "page_breaks", "adjust")
 OF_ITS_RESTS = ("cues", "rest_breaks", "system_breaks", "page_breaks", "adjust")    # what depends on where the part rests
 

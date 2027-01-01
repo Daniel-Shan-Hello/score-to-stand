@@ -98,6 +98,7 @@ def break_points(ev, shows_key=True):
     b |= set(ev.get("double", ()))               # so it does after a double barline of the part
     b |= {x for m in ev.get("jump", ()) for x in (m, m + 1)}       # a segno, a coda, "D.S. al Coda": never inside a rest
     b |= {x for m in ev.get("irregular", ()) for x in (m, m + 1)}  # so it does at a measure of another length, and after it
+    b |= set(ev.get("renumbered", ()))           # the score's own numbers jump there: a cut, the next excerpt
     if shows_key:
         b |= set(ev["key"]) - cadenza_keys(ev)
     return b

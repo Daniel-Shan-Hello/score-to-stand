@@ -19,6 +19,8 @@ import math
 import re
 import xml.etree.ElementTree as ET
 
+import score_shape
+
 STEP = dict(C=0, D=1, E=2, F=3, G=4, A=5, B=6)
 STEP_NAME = "CDEFGAB"
 SEMI = [0, 2, 4, 5, 7, 9, 11]
@@ -177,11 +179,19 @@ _FILE_CUES = {}             # id(root) -> (root, hidden_cues(root)), read before
 
 def read_score(path):
     """The score's MusicXML, with what some programs write differently made the same (normalize).
+    The measures are counted in one sequence, and staves of winds written as one instrument are taken apart (score_shape).
     The cue notes the file holds for its parts are remembered first (file_cues). A staff the
     score never prints is left out (drop_hidden_staves; hidden_staves says which)."""
     root = ET.parse(path).getroot()
+    score_shape.count_measures(root)
     _HIDDEN[id(root)] = (root, drop_hidden_staves(root))
+    score_shape.grace_chords(root)
+    score_shape.a_tick_early(root)
+    score_shape.of_dorico(root)
+    score_shape.hidden_tuplets(root)
+    score_shape.tuplets_in_tuplets(root)
     one_divisions(root)
+    score_shape.staves_apart(root, one_note_instrument)
     joined = join_split_measures(root)
     cues = hidden_cues(root)
     drop_cue_clefs(root, cues)
@@ -1346,6 +1356,45 @@ def rests_for(length, div, voice):
     return out
 
 
+def gap_rests(at, length, div, signature, voice):
+    """A gap in a measure as rests a player can count: one rest where one says it (a quarter on its beat), otherwise first
+    to the next beat, then whole beats (MuseScore would write 3 1/2 quarters as a half rest with two dots). None where
+    the measure has no plain signature or the gap is no length of a rest."""
+    beats, unit = signature or (0, 0)
+    if not beats or not unit or length >= Fraction(4 * div * beats, unit):
+        return None                             # (the whole measure: a bar rest, made elsewhere)
+    compound = unit >= 8 and beats % 3 == 0 and beats > 3
+    beat = Fraction(4 * div, unit) * (3 if compound else 1)
+    single = any(q * div == length for q, _, _ in REST_TYPES)
+    if single and (at % beat + length <= beat or not compound):
+        return [(at, rests_for(length, div, voice)[0])]
+    out, t, end = [], Fraction(at), at + length
+    while t < end:
+        step = min(end - t, beat - t % beat)
+        if t % beat == 0 and compound:          # two beats together only in the halves of a 12/8
+            step = 2 * beat if beats == 12 and t % (2 * beat) == 0 and t + 2 * beat <= end else step
+        elif t % beat == 0 and unit == 4 and beats == 4 and t % (2 * beat) == 0 and t + 2 * beat <= end:
+            step = 2 * beat
+        rests = rests_for(int(step), div, voice) if step == int(step) else []
+        if t % beat and len(rests) > 1:         # (the short one first: it fills up the beat)
+            rests.reverse()
+        if sum(int(r.findtext("duration")) for r in rests) != step:
+            return None
+        for r in rests:
+            out.append((int(t), r))
+            t += int(r.findtext("duration"))
+    return out
+
+
+def signature_at(measures, index):
+    """(beats, unit) in force in the measure of that index, or None."""
+    for m in reversed(measures[:index + 1]):
+        for a in reversed(m.findall("attributes")):
+            if a.find("time/beats") is not None and (a.findtext("time/beats") or "").isdigit():
+                return int(a.findtext("time/beats")), int(a.findtext("time/beat-type"))
+    return None
+
+
 def bar_rest(length, voice, staff=None):
     rest = ET.Element("note")
     sub(rest, "rest", measure="yes")
@@ -1556,12 +1605,13 @@ def alternatives(root, part_id):
 
 
 def as_musescore_shows(root):
-    """Three things in a file that MuseScore wrote, read as MuseScore shows them on its page:
+    """Four things in a file that MuseScore wrote, read as MuseScore shows them on its page (the first
+    also in a file of Dorico, which says the same of its tempo marks):
 
     - Bold words that are text of one staff. MuseScore says of its system text that it is system
       text (`system` on the direction). In a file where some words say so, bold words that do
-      not are text of their staff ("sans lourdeur" over the two flutes), not of the tempo.
-      They get the attribute staff-words, which is_system_text reads and make_part takes off.
+      not are text of their staff ("sans lourdeur" over the two flutes, "III" for a string), not of
+      the tempo. They get the attribute staff-words, which is_system_text reads and make_part takes off.
     - A word in italics under the staff at the moment of a dynamic. MuseScore sets it to the
       right of the dynamic, whichever of the two the file writes first; read in the order of
       the file, or as Finale means it, "mf gracieux" came out as "gracieux mf". The word joins
@@ -1574,7 +1624,8 @@ def as_musescore_shows(root):
     - Two hairpins open at the same time that carry one number (one above the staff, one below
       it): each gets a number of its own, so that the ends are not taken for each other's.
     """
-    if not any("MuseScore" in (x.text or "") for x in root.findall("identification/encoding/software")):
+    made_with = " ".join(x.text or "" for x in root.findall("identification/encoding/software"))
+    if "MuseScore" not in made_with and "Dorico" not in made_with:
         return
     plain = lambda d: d.find(".//rehearsal") is None and d.find(".//metronome") is None and not any(x.get("tempo") for x in d.findall("sound"))
     if any(d.get("system") for d in root.iter("direction")):
@@ -1582,6 +1633,8 @@ def as_musescore_shows(root):
             words = [w for w in d.iter("words") if (w.text or "").strip()]
             if words and not d.get("system") and plain(d) and any(w.get("font-weight") == "bold" for w in words):
                 d.set("staff-words", "yes")
+    if "MuseScore" not in made_with:
+        return
     for m in root.iter("measure"):
         at, t = {}, 0
         for el in m:
@@ -2687,6 +2740,10 @@ def take_player(part, numbers, player):
             if whole > cursor:
                 gaps.append((cursor, whole - cursor, len(m)))
             for at, d, i in gaps:
+                pieces = gap_rests(at, d, divisions(part), signature_at(measures, index), keep)
+                if pieces:
+                    events += [(t2, 1, i - 0.5, r) for t2, r in pieces]
+                    continue
                 gap = ET.Element("note")
                 sub(gap, "rest")
                 sub(gap, "duration", str(d))
@@ -2962,7 +3019,8 @@ def source_events(measure, staff, voice):
 def cue_note(src, pitch, dur, voice, stem, first_of_chord=True, staff=None, roll=False):
     """A cue-size copy of `src` with the given pitch (None for a rest). staff: the staff of a
     part on two staves that the cue is written on. roll: keep the signs of a roll (trill sign,
-    wavy line, tremolo strokes), for the cue of a percussion colleague's line."""
+    wavy line, tremolo strokes), for the cue of a percussion colleague's line. A tremolo between two
+    notes is always kept."""
     n = ET.Element("note")
     sub(n, "cue")
     if not first_of_chord:
@@ -3001,7 +3059,10 @@ def cue_note(src, pitch, dur, voice, stem, first_of_chord=True, staff=None, roll
         for x in keep:
             if x.tag == "tied" or first_of_chord:
                 nt.append(x)
-    signs = [copy.deepcopy(x) for o in src.findall("notations/ornaments") for x in o if x.tag in ("trill-mark", "wavy-line", "tremolo")] if roll else []
+    # a tremolo between two notes is their rhythm (each is written with the length of both): without its
+    # sign MuseScore lays the two over each other, and calls the file damaged
+    signs = [copy.deepcopy(x) for o in src.findall("notations/ornaments") for x in o
+             if x.tag in ("trill-mark", "wavy-line", "tremolo") and roll or x.tag == "tremolo" and x.get("type") in ("start", "stop") and first_of_chord]
     if signs and pitch is not None:
         for x in signs:
             for a in POSITION_ATTRS:

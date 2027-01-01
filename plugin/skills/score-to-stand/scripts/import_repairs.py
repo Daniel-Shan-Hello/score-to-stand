@@ -484,6 +484,13 @@ def other_notes(mscx, part, real_measure, first_measure=1):
     return out
 
 
+def tuplets_without_number(s):
+    """A tuplet whose number the score does not show (show-number="none"): the import leaves the number out, and
+    MuseScore puts one in again when it reads its own file. So the file says that there is none. Returns (text, how many)."""
+    return re.subn(r"(<Tuplet>(?:(?!</Tuplet>|<Number>|<numberType>).)*?</baseNote>)(?=(?:(?!</Tuplet>|<Number>|<numberType>).)*</Tuplet>)",
+                   r"\1\n<numberType>2</numberType>", s, flags=re.S)
+
+
 def tuplets_without_bracket(s, part_xml, real_measure):
     """A tuplet whose bracket the score has taken away (`<tuplet bracket="no">` on notes MuseScore would
     put one over: a rest at an end, or no beam). The import does not read it. Returns (text,

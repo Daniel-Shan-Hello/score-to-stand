@@ -40,6 +40,7 @@ import make_part
 import make_parts
 import pdf_pages
 import score_marks
+import score_shape
 
 PHRASES = ["Draft of the parts", "Questions", "Our proposal", "Parts in this file", "Not made yet", "from page {}", "page {}",
            "This is a draft to look at while you answer. It is not for players: nothing in it is final, and the parts are made again after your answer.",
@@ -155,6 +156,7 @@ def main():
     except ImportError as e:
         sys.exit("%s is missing: pip install pypdf reportlab" % e.name)
     root = make_part.read_score(a.score)
+    names = deliver.Page.names = score_shape.labels(root)
     own = dict(make_part.structure_of(root)["rehearsal"])       # (now, before the letters of the piece file are put into it)
     piece = json.load(open(a.piece, encoding="utf-8"))
     found, lines = check_piece.report(piece, root)
@@ -193,7 +195,7 @@ def main():
 
     block = piece.get("title_block") or {}
     title = " ".join(x for x in (block.get("title"), block.get("movement")) if x) or os.path.splitext(os.path.basename(a.score))[0]
-    measures = lambda x: say("m. {}").format(x[1]) if len(x) < 3 or x[2] == x[1] else say("mm. {}").format("%d-%d" % (x[1], x[2]))
+    measures = lambda x: say("m. {}").format(deliver.spans([x[1]])) if len(x) < 3 or x[2] == x[1] else say("mm. {}").format(deliver.spans(x[1:3]))
     spots = {}                                          # {(part, first, last): boxes}
     for q in ask:
         for x in q.get("places", []):
@@ -207,7 +209,7 @@ def main():
         return text + (" (%s)" % say("page {}").format(begins[x[0]] + by_name[x[0]]["lead"] + here[0][0]) if here else "")
 
     seconds = lambda s: ("%.1f" % s).replace(".0", "")
-    added = ", ".join("%s (%s)" % (t, say("m. {}").format(m)) for m, t in piece.get("rehearsal_marks") or [] if own.get(m) != t)
+    added = ", ".join("%s (%s)" % (t, say("m. {}").format(deliver.spans([m]))) for m, t in piece.get("rehearsal_marks") or [] if own.get(m) != t)
 
     def front(page, begins):
         page.heading(title, 0)
@@ -323,10 +325,10 @@ def main():
     print("written: %s (%d pages: %d with the questions, then %d parts)\n" % (out, total, n, len(made)))
     print("THE QUESTIONS, for your message (the same numbers stand in the PDF):\n")
     for i, q in enumerate(ask, 1):
-        print("%d. %s%s%s" % (i, q["text"], " %s: %s%s" % (say("Our proposal"), q["proposal"], "." if q["proposal"][-1].isascii() and q["proposal"][-1].isalnum() else "") if q.get("proposal") else "",
-                              " [%s]" % "; ".join(place(x, begins) for x in q["places"]) if q.get("places") else ""))
+        print(score_shape.relabel("%d. %s%s%s" % (i, q["text"], " %s: %s%s" % (say("Our proposal"), q["proposal"], "." if q["proposal"][-1].isascii() and q["proposal"][-1].isalnum() else "") if q.get("proposal") else "",
+                              " [%s]" % "; ".join(place(x, begins) for x in q["places"]) if q.get("places") else ""), names))
     if added:
-        print("\n%s: %s" % (say("Rehearsal letters that are not in your score"), say(LETTERS).format(added)))
+        print(score_shape.relabel("\n%s: %s" % (say("Rehearsal letters that are not in your score"), say(LETTERS).format(added)), names))
     lost = ["%s m. %d" % (n_, m) for (n_, m, _), b in spots.items() if not b or b[0][1] is None]
     if lost:
         print("\nnot coloured on the page (the systems of the page could not be read): %s" % ", ".join(lost))

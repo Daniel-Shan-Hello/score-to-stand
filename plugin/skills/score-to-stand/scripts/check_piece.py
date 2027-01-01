@@ -19,9 +19,10 @@ import sys
 import xml.etree.ElementTree as ET
 
 import paper
+import page_clefs
 
-KNOWN = {"score", "rehearsal_marks", "measures_counted_as_one", "general_pauses", "title_block", "parts", "text_replace",
-         "text_remove", "text_move", "text_shift", "dynamics_add", "words_add", "hairpin_shift", "arpeggio_through", "clef_time", "grace_after_remove", "tacet",
+KNOWN = {"score", "rehearsal_marks", "tempo_marks", "measures_counted_as_one", "general_pauses", "title_block", "parts", "text_replace",
+         "text_remove", "text_move", "text_shift", "dynamics_add", "words_add", "hairpin_shift", "arpeggio_through", "clef_time", "clefs_add", "grace_after_remove", "tacet",
          "harp_pedals", "percussion", "footnotes", "balance", "full_pages", "page_turns", "cover_page", "text_for_all", "cue_lines", "landmarks", "cues",
          "rest_breaks", "system_breaks", "page_breaks", "adjust", "judged", "answered", "delegated", "source_cues", "conventions",
          "metronome_in_brackets", "played_together", "paper", "only", "answer", "language", "checked_against", "seen", "ask"}
@@ -266,6 +267,9 @@ def problems(piece, root=None):
     if "rehearsal_marks" in piece and not (isinstance(piece["rehearsal_marks"], list) and all(
             isinstance(x, list) and len(x) == 2 and measure(x[0]) and text(x[1]) for x in piece["rehearsal_marks"])):
         out.append('"rehearsal_marks": [[measure, "A"], ...] is needed')
+    if "tempo_marks" in piece and not (isinstance(piece["tempo_marks"], list) and all(
+            isinstance(x, list) and len(x) == 3 and measure(x[0]) and is_num(x[1]) and text(x[2]) for x in piece["tempo_marks"])):
+        out.append('"tempo_marks": [[measure, beat, "Allegro giusto (quarter. = 144)"], ...] is needed (beat from 0; whole, half, quarter, eighth, 16th)')
     if "title_block" in piece and not (isinstance(piece["title_block"], dict) and all(isinstance(x, str) for x in piece["title_block"].values())):
         out.append('"title_block": {"title": "...", ...} with text values is needed')
     gp = piece.get("general_pauses")
@@ -297,6 +301,8 @@ def problems(piece, root=None):
     per_part("arpeggio_through", lambda x: isinstance(x, list) and len(x) == 2 and measure(x[0]) and is_num(x[1]), "[measure, beat]")
     per_part("clef_time", lambda x: isinstance(x, list) and len(x) == 4 and measure(x[0]) and is_int(x[1]) and is_num(x[2]) and is_num(x[3]),
              "[measure, staff, beat, to beat]")
+    per_part("clefs_add", lambda x: isinstance(x, list) and len(x) == 4 and measure(x[0]) and is_int(x[1]) and is_num(x[2]) and page_clefs.unspell(x[3]),
+             "[measure, staff, beat, \"C3\"] (G2, C3, C4, F4, G2-1)")
     per_part("grace_after_remove", measure, "a measure of the score")
     per_part("cues", span, "[first, last] (measures of the score)")
     for key in ("rest_breaks", "system_breaks", "page_breaks"):

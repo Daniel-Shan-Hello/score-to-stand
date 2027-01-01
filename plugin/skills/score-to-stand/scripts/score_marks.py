@@ -69,6 +69,8 @@ import xml.etree.ElementTree as ET
 import pdf_pages
 
 import make_part
+import page_clefs
+import score_shape
 
 DYN_GLYPHS = {"p": "p", "f": "f", "F": "mf", "P": "mp", "ƒ": "ff", "π": "pp", "∏": "ppp", "Ï": "fff"}
 # Finale's music fonts share one layout of characters (read from Maestro; Petrucci, Jazz and the
@@ -136,6 +138,7 @@ def norm(text):
 
 def read_xml(path):
     root = ET.parse(path).getroot()
+    score_shape.count_measures(root)
     musescore = any("MuseScore" in (e.text or "") for e in root.findall("identification/encoding/software"))
     for part in root.findall("part") if musescore else ():
         make_part.hairpins_in_turn(part)            # (as the parts read them)
@@ -403,7 +406,9 @@ def barlines_of(page, system):
             merged.append([x])
     lines = [min(g) if not merged or g is not merged[0] else min(g) for g in merged]
     # the measure begins after the last line of a double barline; ends at its first
-    out = [dict(left=min(g), right=max(g), dashed=not solid & set(g)) for g in merged]
+    # (through: the line goes on from one staff to the next somewhere, as stems that stand over each other never do)
+    through = {round((v["x0"] + v["x1"]) / 2 * 2) / 2 for v in vl if any(v["top"] <= a["bottom"] and v["bottom"] >= b["top"] - 1 for a, b in zip(system, system[1:]))}
+    out = [dict(left=min(g), right=max(g), dashed=not solid & set(g), stems=not through & set(g)) for g in merged]
     left_edge = system[0]["x0"]
     if not out or out[0]["left"] - left_edge > 3:
         out.insert(0, dict(left=left_edge, right=left_edge))
@@ -599,7 +604,7 @@ def name_staves(system, marks, parts):
 
 def read_pdf(path, parts, letters=()):
     pdf = pdf_pages.open_own(path)
-    pages = []
+    pages, whole = [], [(p["id"], k) for p in parts for k in range(1, p["staves"] + 1)]
     for i, page in enumerate(pdf.pages):
         staves, space = staves_of(page)
         if not staves:
@@ -611,11 +616,14 @@ def read_pdf(path, parts, letters=()):
         systems = []
         for g in systems_of(page, staves):
             names = name_staves(g, marks, parts)
+            if not any(names) and len(g) == len(whole) and any(st["lines"] == 5 for st in g):
+                names = list(whole)         # (a quartet names its staves in the first system only: every staff is there, in the order of the score)
             if not any(names):              # a long line that is no staff (a hairpin, a line of dashes)
                 continue
             bars = barlines_of(page, g)
             systems.append(dict(page=i, staves=g, bars=bars, space=space, names=names))
-        pages.append(dict(index=i, systems=systems, marks=marks, hairpins=hairpins_of(page), glyphs=glyphs_of(page), lines=lines_of(page), smufl=smufl))
+        pages.append(dict(index=i, systems=systems, marks=marks, hairpins=hairpins_of(page), glyphs=glyphs_of(page), lines=lines_of(page), smufl=smufl,
+                          clefs=page_clefs.on_page(page) if smufl else []))
     return pages
 
 
@@ -630,6 +638,8 @@ def layout(xml, pages):
     for n, (s, numbers) in enumerate(zip(systems, xml["systems"])):
         if len(s["bars"]) - 1 > len(numbers):       # a dashed line inside a measure is no barline of the file's measures
             s["bars"] = [b for b in s["bars"] if not b.get("dashed")]
+        if len(s["bars"]) - 1 > len(numbers) and len(s["staves"]) > 1:      # nor are the stems of a chord that all staves strike together
+            s["bars"] = [b for b in s["bars"] if not b.get("stems")]
         if len(s["bars"]) - 1 != len(numbers):
             raise SystemExit("system %d (page %d): %d measures on the page, %d in the file" % (n + 1, s["page"] + 1, len(s["bars"]) - 1, len(numbers)))
         measures = [dict(number=num, left=s["bars"][j]["right"], right=s["bars"][j + 1]["left"]) for j, num in enumerate(numbers)]
@@ -1272,7 +1282,7 @@ def diatonic(step, octave):
     return 7 * int(octave) + STEPS.index(step)
 
 
-def read_notes(path, clef_changes=None):
+def read_notes(path, clef_changes=None, clefs_add=()):
     """Every note of the file, with what the page should show of it: its diatonic place on the
     staff (pitch, clef, octave sign), head, accidental, dots and marks. Clefs, octave signs and
     the number of staff lines apply by time (measure, then place in it), not by their place in
@@ -1281,8 +1291,12 @@ def read_notes(path, clef_changes=None):
     on; an octave sign to the staff its voice belongs to (the staff that has most of the voice's
     notes), so that it also covers a note the voice puts on the other staff, as Finale and
     MuseScore both draw it. clef_changes, if a dict, gets {(part, staff, measure): [(beat, clef,
-    clef before)]} for the clef changes inside a measure."""
+    clef before)]} for the clef changes inside a measure. clefs_add: clef changes the file has lost
+    (page_clefs.lost), read as if it had them."""
     root = ET.parse(path).getroot()
+    score_shape.count_measures(root)
+    for c in clefs_add:
+        page_clefs.add(root.find("part[@id='%s']" % c["part"]), [[c["measure"], c["staff"], c["beat"], c["clef"]]])
     out = []
     for part in root.findall("part"):
         pid = part.get("id")
@@ -1393,14 +1407,14 @@ def column(a, glyphs, sp):
     return col
 
 
-def compare_notes(path, pages, L, k, smufl=False):
+def compare_notes(path, pages, L, k, smufl=False, clefs_add=()):
     """Every note of the file against the page: its head where the file puts it (x from default-x,
     y from pitch, clef and octave sign), the head of its value (black, half, whole), its accidental,
     its dots, and its marks (staccato, accent, tenuto, tremolo, trill, arpeggio). Unpitched notes
     are checked for being there, not for their height (the file does not say where a percussion
     note stands; the piece file does). What is left on the page is reported too."""
     clef_changes = {}
-    notes = read_notes(path, clef_changes)
+    notes = read_notes(path, clef_changes, clefs_add)
     where = {m["number"]: (s, m) for s in L for m in s["measures"]}
     glyphs = {pg["index"]: [dict(g, used=False) for g in pg["glyphs"]] for pg in pages if "systems" in pg}
     todo = []
@@ -1734,7 +1748,18 @@ def check(score_path, pdf_path):
     except SystemExit as e:
         return dict(error=str(e))
     hp = compare_hairpins(x, pages, L)
-    nt = compare_notes(score_path, pages, L, x["pt_per_tenth"], smufl=any(pg.get("smufl") for pg in pages))
+    smufl = any(pg.get("smufl") for pg in pages)
+    nt, clefs = compare_notes(score_path, pages, L, x["pt_per_tenth"], smufl=smufl), []
+    if smufl and nt["counts"]["found"] < nt["counts"]["notes"]:
+        # notes that are not where the file's clef puts them: has the file lost a clef change? Each staff's
+        # lost clefs are believed where its notes then stand where they are drawn
+        lost = page_clefs.lost(score_path, pages, L, x["pt_per_tenth"], read_notes(score_path))
+        if lost:
+            right = lambda res: collections.Counter((r["part"], r["staff"]) for r in res["results"] if not any(q.startswith(("drawn ", "not on the page")) for q in r["problems"]))
+            before, after = right(nt), right(compare_notes(score_path, pages, L, x["pt_per_tenth"], smufl=smufl, clefs_add=lost))
+            clefs = [c for c in lost if after[(c["part"], c["staff"])] > before[(c["part"], c["staff"])]]
+            nt = compare_notes(score_path, pages, L, x["pt_per_tenth"], smufl=smufl, clefs_add=clefs) if clefs else nt
+    nt["clefs_lost"] = clefs
     c = nt["counts"]
     if c["found"] < 0.95 * c["notes"]:
         return dict(error="the PDF and the MusicXML are not one version of the score, or not one layout of it: only %d of the file's %d notes are "
@@ -1796,6 +1821,8 @@ def findings(res):
     nt = res.get("notes") or {}
     for c in nt.get("clef_time", []):
         out.append(dict(kind="clef_time", part=c["part"], staff=c["staff"], measure=int(c["measure"]), beat=c["beat"], to_beat=c["to_beat"]))
+    for c in nt.get("clefs_lost", []):
+        out.append(dict(kind="clef_lost", part=c["part"], staff=c["staff"], measure=c["measure"], beat=c["beat"], clef=c["clef"]))
     for r in nt.get("results", []):
         rest = [p for p in r["problems"] if not p.startswith("one arpeggio through both staves") and not (r.get("clef_time") and p.startswith("drawn in the other clef"))]
         if rest:
@@ -1843,12 +1870,13 @@ def proposals(found, piece_parts):
     clef_time   {part: [[m, staff, beat, to_beat]]}  a clef change inside a measure that the page
                 draws at another note than the file has it
     dynamics_add {part: [[m, beat, text]]}  a dynamic of the page that the file does not have
+    clefs_add   {part: [[m, staff, beat, clef]]}  a clef change of the page that the file has lost
     A mark after the last note of a measure needs nothing: make_part.py moves it."""
     names = {}
     for p in piece_parts:
         if "skip" not in p:
             names.setdefault(p["part_id"], []).append(p["name"])
-    remove, move, shift, hairpin, arpeggio, clef, add = {}, [], {}, {}, {}, {}, {}
+    remove, move, shift, hairpin, arpeggio, clef, add, clefs = {}, [], {}, {}, {}, {}, {}, {}
     for f in found:
         own = names.get(f["part"], [])
         if f["kind"] == "missing":
@@ -1869,10 +1897,13 @@ def proposals(found, piece_parts):
         elif f["kind"] == "arpeggio_through":
             for n in own:
                 arpeggio.setdefault(n, []).append([f["measure"], round(f["beat"], 4)])
+        elif f["kind"] == "clef_lost":
+            for n in own:
+                clefs.setdefault(n, []).append([f["measure"], f["staff"], f["beat"], f["clef"]])
         elif f["kind"] == "clef_time":
             for n in own:
                 clef.setdefault(n, []).append([f["measure"], f["staff"], round(f["beat"], 4), round(f["to_beat"], 4)])
-    return dict(text_remove=remove, text_move=move, text_shift=shift, hairpin_shift=hairpin, arpeggio_through=arpeggio, clef_time=clef, dynamics_add=add)
+    return dict(text_remove=remove, text_move=move, text_shift=shift, hairpin_shift=hairpin, arpeggio_through=arpeggio, clef_time=clef, dynamics_add=add, clefs_add=clefs)
 
 
 def report(res):

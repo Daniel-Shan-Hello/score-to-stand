@@ -46,6 +46,7 @@ import check_piece
 import draft_plan
 import make_part
 import make_parts
+import score_shape
 
 PAPERS = {"10x13": "10 x 13 in", "letter": "Letter", "letter-small": "Letter, the 10 x 13 in page printed smaller"}
 # What the scripts report, told to somebody who knows music and not the scripts: (pattern, the sentence, how one
@@ -105,13 +106,14 @@ HEAD = ["Record of decisions", "Parts", "Pages", "Paper", "Made from", "Checked 
         "and the AI has noted nothing about it. Anything can still be changed: name the part, the measure and what you want.",
         "Faults the scripts found. They have to be repaired or explained before the parts are used", "Other remarks of the scripts",
         "Name in cues", "Rehearsal letters added", "General pauses", "Tacet to the end", "Words for everyone", "Words changed in every part",
-        "Metronome marks in square brackets", "left out", "kept", "Notes one player cannot play together", "Percussion", "Harp pedals", "Footnotes", "Measures counted as one", "Text left out", "Words added",
+        "Metronome marks in square brackets", "left out", "kept", "Notes one player cannot play together", "Percussion", "Harp pedals", "Footnotes", "Measures counted as one", "Text left out", "Words added", "Tempo marks from the page of the score", "Clef from the PDF of the score, missing in its file",
         "The rest is divided", "New line", "New page", "Cue written otherwise", "Not made", "Text over rests", "Other decisions"]
 
 
 def spans(measures):
+    """The measures in a column of a table (marked, so that Page.wrap can write the score's own numbers there)."""
     a, b = min(measures), max(measures)
-    return str(a) if a == b else "%d-%d" % (a, b)
+    return score_shape.MARK + (str(a) if a == b else "%d-%d" % (a, b))
 
 
 def at(measures):
@@ -239,6 +241,7 @@ class Fonts:
 class Page:
     """Text and simple tables on Letter pages, from top to bottom."""
     W, H, SIDE, TOP, FOOT = 612, 792, 54, 54, 50
+    names = {}                          # the score's own measure numbers, where they are not 1, 2, 3 ... (score_shape.labels)
     NO_START = set(",.;:!?)]}\u3001\u3002\uff0c\uff1b\uff1a\uff1f\uff01\uff09\u201d\u2019\u300b\u300d")
 
     def __init__(self, path, fonts, title, size=None):
@@ -253,8 +256,9 @@ class Page:
         return sum(self.width(t, f, size) for f, t in self.fonts.runs(text, bold))
 
     def wrap(self, text, width, size, bold=False):
-        """Lines no wider than this. A line breaks at a space, and between two characters of a script without spaces."""
-        lines = []
+        """Lines no wider than this. A line breaks at a space, and between two characters of a script without spaces.
+        The measures are named as the score numbers them."""
+        lines, text = [], score_shape.relabel(str(text), self.names)
         for row in str(text).split("\n"):
             row = re.sub(r"\b(mm?\.) (?=\d)", "\\1\u00a0", row)      # ("mm. 12-13" stays on one line)
             units = re.findall(r"[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]| +|[^ \u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+", row)
@@ -456,20 +460,23 @@ def decisions(piece, parts, plans):
         told = lambda field, m: any(check_piece.about(j) == field and touch(j, m, m) for j in mine)
         for m, t in piece.get("text_remove", {}).get(name, []):
             if not told("text_remove", m):
-                rows.append((m, str(m), "Text left out", '"%s"' % t, "", ""))
+                rows.append((m, spans([m]), "Text left out", '"%s"' % t, "", ""))
         for m, beat, t in piece.get("dynamics_add", {}).get(name, []):
             if not told("dynamics_add", m):
-                rows.append((m, str(m), "Dynamic from the PDF of the score, missing in its file", t, "", ""))
+                rows.append((m, spans([m]), "Dynamic from the PDF of the score, missing in its file", t, "", ""))
+        for m, staff, beat, t in piece.get("clefs_add", {}).get(name, []):
+            if not told("clefs_add", m):
+                rows.append((m, spans([m]), "Clef from the PDF of the score, missing in its file", t, "", ""))
         for m, beat, t in piece.get("words_add", {}).get(name, []):
             if not told("words_add", m):
-                rows.append((m, str(m), "Words added", '"%s"' % t, "", ""))
+                rows.append((m, spans([m]), "Words added", '"%s"' % t, "", ""))
         for field, what in (("rest_breaks", "The rest is divided"), ("system_breaks", "New line"), ("page_breaks", "New page")):
             for m in piece.get(field, {}).get(name, []):
                 if not told(field, m):
-                    rows.append((m, str(m), what, "", "", ""))
+                    rows.append((m, spans([m]), what, "", "", ""))
         for m, change in piece.get("adjust", {}).get(name, {}).items():
             if not told("adjust", int(m)):
-                rows.append((int(m), m, "Cue written otherwise", ", ".join("%s %s" % (k, v) for k, v in change.items()), "", ""))
+                rows.append((int(m), spans([int(m)]), "Cue written otherwise", ", ".join("%s %s" % (k, v) for k, v in change.items()), "", ""))
         rows.sort(key=lambda r: r[0])
     return sorted(lines.values(), key=lambda l: (l["measures"], l["label"])), marks, own
 
@@ -504,6 +511,8 @@ def general_rows(piece, parts, say):
     who = lambda x: "Rule" if isinstance(x, dict) and x.get("proposed") else "You"
     asked = lambda key: "You" if key in piece and not (isinstance(piece[key], dict) and piece[key].get("proposed")) else "Rule"
     rows = []
+    if piece.get("tempo_marks"):
+        rows.append(("Tempo marks from the page of the score", ", ".join('"%s" (m. %d)' % (t, m) for m, _, t in piece["tempo_marks"]), "AI"))
     if piece.get("rehearsal_marks"):
         rows.append(("Rehearsal letters added", ", ".join("%s (m. %d)" % (t, m) for m, t in piece["rehearsal_marks"]), "AI"))
     if piece.get("page_turns") in ("odd-pages", "both-sides"):
@@ -557,6 +566,7 @@ def main():
     except ImportError:
         sys.exit("reportlab is missing: pip install reportlab")
     root = make_part.read_score(a.score)
+    Page.names = score_shape.labels(root)
     piece = json.load(open(a.piece, encoding="utf-8"))
     found, lines = check_piece.report(piece, root)
     if found:
@@ -707,6 +717,9 @@ def main():
                 inside = "%s/%s/%s%s" % (top, folder, re.sub(r'[\\/:*?"<>|]', "", n).strip(), ext)
                 if ext == ".pdf":
                     z.writestr(inside, with_cover(os.path.join(a.job_dir, f), f, records[n]), zipfile.ZIP_DEFLATED)
+                elif ext == ".musicxml" and Page.names:
+                    with open(os.path.join(a.job_dir, f, f + ext), "rb") as x:
+                        z.writestr(inside, score_shape.as_in_the_score(x.read(), Page.names), zipfile.ZIP_DEFLATED)
                 else:
                     z.write(os.path.join(a.job_dir, f, f + ext), inside)
             for x in ("review.md", "record.json", "check.txt", "plan.json", "made_from.txt", "layout.json"):

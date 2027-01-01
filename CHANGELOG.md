@@ -2,6 +2,23 @@
 
 The version is the date of the package. It is printed on the draft, on the record of decisions and in `review.md`.
 
+## 2026-12-31.3
+
+After the second half of that stress test: five more scores, from Sibelius, Dorico and MuseScore (a symphony movement, a piece for wind orchestra, a string quartet and a piano sextet of today, and a string quartet in four movements).
+
+- **Clef changes that the MusicXML has lost.** The file of the quartet, exported by MuseScore 4.5, had lost ten; the viola would have read 93 measures in the treble clef. The clefs of the score PDF are compared now, and the parts follow the page. Without a readable PDF the questions name the places where one may be missing.
+- **PDFs of chamber music** are compared now also when only the first system names its instruments.
+- **Words on the page that the file does not have** are listed in the questions, for every PDF: a tempo mark the export has lost, for example. `tempo_marks` in the piece file puts it into every part.
+- **Measure numbers that jump or stop counting** (an excerpt, a cut, a free passage) no longer stop the survey. The parts print the score's own numbers.
+- **Tuplets inside tuplets** came out with other music on the page (the review said so). They are right now, and the number of a tuplet that the score hides stays hidden.
+- **From Sibelius**: two staves of clarinets, horns, trumpets or trombones under one name became one part on two staves, like a piano; they are separate players now. A flute staff with "a 2" makes two parts. Chords of grace notes, and hairpins that end just before a barline, are read rightly.
+- **From Dorico**: courtesy accidentals are printed without parentheses, as in the score. The composer's name is no longer taken for a subtitle.
+- The second tempo mark in one measure, and a rehearsal letter over the last note of a measure, stay where the score has them.
+- A cue taken from a tremolo between two notes is written as one.
+- A licence line such as "OpenScore (CC0)" is not printed as a subtitle.
+
+Known: Sibelius does not export the slurs of the second staff of such a pair. The questions say where.
+
 ## 2026-12-31.2
 
 After a stress test with four more scores (two symphony movements from MuseScore, a cantata movement and a string quartet from Finale; every part of all four).

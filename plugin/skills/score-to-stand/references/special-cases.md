@@ -12,6 +12,10 @@ python3 scripts/split_movements.py SCORE.musicxml JOB/movement --score-pdf SCORE
 
 It also says, at each join, whether the movement ends or seems to run on into the next (no final barline, the word "attacca"). Movements that run on belong in one part (house style 8), which the scripts cannot make yet: tell the composer before making them separately.
 
+**Numbers that jump** are another case: an excerpt whose measures go on from 14 with 196, a free passage whose measures are not counted. Then the file is one movement and nothing is cut. The scripts count the measures of the file from 1, and `questions.md` says in its first lines how the two counts stand to each other ("15-43: mm. 196-224 in the score"). Everything you write into `piece.json` uses the count from 1. Everything the composer reads (the parts, the draft, the record, the MusicXML in the zip) has the score's own numbers, put there by the scripts; use them in your own messages too, and turn the numbers of his answers into the count.
+
+**Two staves of wind players under one name** ("Clarinet", with one staff for the first and one for the second and third) are written by Sibelius as one instrument on two staves, as a piano is. They are taken apart, and the questions name them: compare the names and player numbers the scripts gave them with the first page of the score.
+
 ## 2. No rehearsal letters, or only a few
 
 Settle the letters before anything else, because the draft of the cues is built on them. Read the form of the piece (where a theme begins, the development, the reprise, the coda, a tutti entrance), keep every place where the score has a letter, and write the complete list into a start file, `{"rehearsal_marks": [[25, "A"], [52, "B"], ...]}`. Then make the draft again:
@@ -74,8 +78,8 @@ A part is made for each player, not for each staff: what one percussionist plays
 ## 9. What the notation programs do
 
 - **MuseScore.** The export leaves out a dynamic now and then that its page shows (found in three of four scores, one to five in each): give the survey the score PDF (section 10). A tempo mark that was edited by hand comes in pieces, a hairpin can reach a little into the next one, and a dynamic can hang between two notes: the scripts put these in order. An export of MuseScore 4.7 can write a note's playback tuning into its pitch (the survey warns of it under "Before anything else"). Scores downloaded from MuseScore.com come from several versions: an old export can leave measure repeats empty, and notes for playback come without heads (section 7).
-- **Sibelius.** What it loses when it imports a file of another program (octave lines, a pitched instrument on a percussion staff) the parts cannot get back. Its title block is read by the order of its lines: the line under the title is taken as the subtitle, which is where a movement heading such as "IV. Finale" ends up. Check `title_block`.
-- **Dorico.** Tempo words, metronome marks and dynamics with a word are read as it writes them. A title lost on import into another program is lost for the parts too: check `title_block`.
+- **Sibelius.** What it loses when it imports a file of another program (octave lines, a pitched instrument on a percussion staff) the parts cannot get back. Its title block is read by the order of its lines: the line under the title is taken as the subtitle, which is where a movement heading such as "IV. Finale" ends up. Check `title_block`. Where it writes several staves of one name as one instrument (section 1), it leaves out the slurs of every staff but the first, and it can leave out a tempo mark at the head of the score ("On the page, and nowhere in the file" in the questions).
+- **Dorico.** Tempo words, metronome marks and dynamics with a word are read as it writes them. A title lost on import into another program is lost for the parts too: check `title_block`. Two notes in the time of one (a duplet written 2 to 1) are lost in MuseScore's import: the review names the measure as "NOTES ON THE PAGE", and it has to be written by hand in the `.mscz`.
 - **Finale.** The title is often exported as a text without a type, and `movement-title` can hold the number of the movement. The survey reads the first page; check what it found.
 
 ## 10. The composer's own score PDF against the file
@@ -93,10 +97,13 @@ The whole comparison is in `score-marks.md`; each difference is a proposal under
 | a hairpin drawn over other notes than its beats cover | `hairpin_shift` |
 | an arpeggio drawn through both staves | `arpeggio_through` |
 | a clef change drawn before other notes | `clef_time` |
+| a clef change the file does not have | `clefs_add`: the file of a string quartet, exported by MuseScore 4.5, had lost ten, and its viola would have read 93 measures in the treble clef. Where the PDF cannot be read by the scripts, `questions.md` names the staves where the file changes to the clef that is in force already, which can mean that one is missing; look at every staff that changes its clef |
 
 "Where it is drawn" means the note it is drawn at: a dynamic before a barline, over the rests at the end of a measure, is for the downbeat after it. A hairpin drawn on under the note its stop stands at runs through that note; one drawn from right after the dynamic of the beat before begins on that beat; one drawn ending well before the last note its beats cover ends at that note. [stated]
 
 MuseScore attaches a mark to the note its writer picks, and one drawn a little beside it has only made room for itself: there a mark, or the beginning of a hairpin, moves only where it hangs between two notes or was dragged by five staff spaces or more. [default]
+
+**Words** are read in every vector PDF, also where the music font cannot be read. What stands on a page and nowhere in the file is listed first in that section of `questions.md`: a tempo mark with its metronome number that the export left out (`tempo_marks`), a word for one player (`words_add`), a page of explanations before the music. [default]
 
 The notes are compared too (heads, values, accidentals, dots, articulations; in Finale's PDFs also tremolos, trills, arpeggios, pedal marks). The notes of the parts always come from the file, so a difference there is a question for the composer, not a proposal.
 

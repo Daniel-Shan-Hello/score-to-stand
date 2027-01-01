@@ -22,6 +22,9 @@ Called by these:
 | Script | What it does |
 |---|---|
 | `score_marks.py` | the composer's score PDF against the file (Finale, MuseScore): marks, hairpins, notes, trills, pedal |
+| `page_clefs.py` | clef changes that the score PDF shows and the file has lost |
+| `page_words.py` | words of the score PDF that stand nowhere in the file (a tempo mark, a page of instructions); works with every vector PDF |
+| `score_shape.py` | the score as the other scripts need it: one count of the measures beside the score's own numbers, staves of winds apart that a program wrote as one instrument, and what a program writes in a way MuseScore reads otherwise (grace chords, hidden tuplet numbers, courtesy accidentals) |
 | `draft_plan.py` | the plan of one part from the piece file |
 | `plan_rests.py` | where rests are divided and where cues are needed |
 | `part_from_score.py` | what one player has to play, read out of the score: the player of a shared staff, cue notes, sections on several staves. `make_part.py` takes everything from it, and the other scripts reach it as `make_part.read_score` and so on |
@@ -37,4 +40,5 @@ Called by these:
 | `import_repairs.py` | what MuseScore's MusicXML import loses (accidentals, trill accidentals, wavy glissandi, shared percussion heads, beams over a barline, marks inside tuplets) |
 | `run_musescore.py` | starts MuseScore, and keeps one waiting for the next file (named pipes); one start for each file where that does not work |
 | `pdf_pages.py` | opens a PDF for reading, quicker than pdfplumber alone, with the same objects |
+| `nested_tuplets.py` | a tuplet inside a tuplet, which MuseScore draws and its import cannot read |
 | `tuplet_numbers.py` | the number of a tuplet beamed across two staves, set by its beam |

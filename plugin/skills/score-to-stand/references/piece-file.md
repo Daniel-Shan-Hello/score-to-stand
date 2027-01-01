@@ -23,10 +23,12 @@ What holds for all fields:
 | Field | Written as | |
 |---|---|---|
 | `text_for_all` | `[{"measure": 29, "text": "eroico", "proposed": true}]` | Whole. A word for everyone |
+| `tempo_marks` | `[[1, 0, "Allegro giusto (quarter. = 144)"]]` | Whole. Measure, beat from 0: a tempo mark as the score's page has it, where the file has lost it or has another. `whole`, `half`, `quarter`, `eighth`, `16th`, with a point for a dotted one |
 | `text_replace` | `{"old": "new"}`, or `{"old": {"text": "new", "except": ["Violin 1"]}}` | Added. In every part |
 | `text_remove` | `{"Tuba": [[144, "souple"]]}` | Added |
 | `words_add` | `{"Viola": [[21, 0, "div."]]}` | Added. Measure, beat, text |
 | `dynamics_add` | `{"Oboe 2": [[30, 2, "mf"]]}` | Added. A dynamic that stands in the score's PDF and not in its file (`special-cases.md` 10) |
+| `clefs_add` | `{"Viola": [[25, 1, 0, "C3"]]}` | Added. Measure, staff, beat, clef (G2, C3, C4, F4): a clef change of the score's PDF that its file has lost (`special-cases.md` 10) |
 | `general_pauses`, `tacet`, `footnotes` | `[{"measures": [57, 57]}]`, `[{"part": "Harp", "measure": 105}]`, `[{"part": "Percussion 2", "measure": 37, "text": "* Stems up"}]` | Whole |
 | `metronome_in_brackets` | `"leave out"` or `"keep"` | |
 | `text_move`, `text_shift`, `hairpin_shift`, `arpeggio_through`, `clef_time`, `grace_after_remove` | see `survey_score.py` | Added. What the score's page has otherwise than the file (`special-cases.md` 10) |

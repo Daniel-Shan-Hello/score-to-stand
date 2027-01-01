@@ -55,6 +55,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_piece
 import make_part
+import page_clefs
 import plan_rests
 import survey_score
 
@@ -186,6 +187,7 @@ def draft(root, piece, name):
     # and cue each of these staves under its own label.
     if entry.get("section") is not None or entry.get("same_player"):
         root = make_part.copy_score(root)
+    page_clefs.add_to(root, page_clefs.of_piece(piece))     # clef changes the file has lost
     make_part.add_marks(root, piece)            # rehearsal letters and general pauses that the piece file adds
     section = make_part.own_section(root, entry)
     own_staff = next((s["staff"] for s in section or [] if s["main"]), None)
@@ -254,6 +256,8 @@ def draft(root, piece, name):
             remarks.append("the piece file names no instruments for this part (\"percussion\"); the staff shows none")
     if piece.get("title_block"):
         plan["title_block"] = piece["title_block"]
+    if piece.get("tempo_marks"):
+        plan["tempo_marks"] = piece["tempo_marks"]
     if piece.get("rehearsal_marks"):
         plan["rehearsal_marks"] = piece["rehearsal_marks"]
     if piece.get("metronome_in_brackets"):          # an editor's metronome marks: "keep" or "leave out"
@@ -308,6 +312,8 @@ def draft(root, piece, name):
         plan["arpeggio_through"] = piece["arpeggio_through"][name]
     if piece.get("clef_time", {}).get(name):
         plan["clef_time"] = piece["clef_time"][name]
+    if page_clefs.of_piece(piece, name):
+        plan["clefs_add"] = page_clefs.of_piece(piece, name)
     if piece.get("grace_after_remove", {}).get(name):
         plan["grace_after_remove"] = piece["grace_after_remove"][name]
     if piece.get("rest_breaks", {}).get(name):

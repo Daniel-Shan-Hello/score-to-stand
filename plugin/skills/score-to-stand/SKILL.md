@@ -34,12 +34,12 @@ Only the composer can do without the message, by saying in so many words that he
 
 ## What you need
 
-- **The full score as MusicXML**: the source of every note. Plain `.musicxml` or `.xml`; an `.mxl` is a zip archive, unpack it and use the score inside. Measure numbers must be whole numbers in order, from 0 (a pickup) or 1.
+- **The full score as MusicXML**: the source of every note. Plain `.musicxml` or `.xml`; an `.mxl` is a zip archive, unpack it and use the score inside. Where its measure numbers do not run 1, 2, 3 ... (an excerpt, a cut, measures the score does not count), the questions begin with a table of the two ways of counting: `special-cases.md` 1.
 - **The score as PDF**, the one the composer engraved himself where there is one: ask for it. Look into it where the survey points at something odd, and where a mark in a part stands at a place that looks wrong: marks are dragged in a notation program to read well, and the file can then hold them at another measure or note than the page shows. What the PDF can tell depends on where it comes from. Ask, check that its systems have the file's measures, and say in the delivery what the parts were checked against:
 
 | The PDF | What to do |
 |---|---|
-| Exported from the same file as the MusicXML (his own score) | The parts follow the page: a mark belongs to the note it is drawn at. [stated] The survey compares the two (`--score-pdf`, step 1) and proposes each difference. This works for PDFs made by Finale and by MuseScore, where the export loses a dynamic now and then that only the page still has. One from Sibelius, or one whose systems are not those of the file, is not compared, and the survey says so: read it yourself at the places named above, and propose what differs in the same way (`special-cases.md` 10) |
+| Exported from the same file as the MusicXML (his own score) | The parts follow the page: a mark belongs to the note it is drawn at. [stated] The survey compares the two (`--score-pdf`, step 1) and proposes each difference. This works for PDFs made by Finale and by MuseScore, where the export loses a dynamic now and then, or a clef change, that only the page still has. One from Sibelius, or one whose systems are not those of the file, is not compared, and the survey says so: read it yourself at the places named above, and propose what differs in the same way (`special-cases.md` 10) |
 | Another engraving, or a scan | Nothing is changed by itself. Read it where something looks odd |
 | None | The parts follow the file. Render the score once (`MSCORE -f -o JOB/score.pdf SCORE.musicxml`) and read that. What only the composer's page can say (where a note stands on a one-line staff, which footnote belongs where) is a question for him |
 
@@ -66,7 +66,7 @@ Some scores need more. `references/special-cases.md` has a section for each of t
 
 | If | Read |
 |---|---|
-| the survey stops because the measure numbers start again (several movements) | 1 |
+| the survey stops because the measure numbers start again (several movements), or the questions begin with a paragraph on measure numbers | 1 |
 | the questions say under "Rehearsal marks" that there are no letters, or few | 2, before anything else |
 | a measure lasts well under a second (the questions say how long) | 3, before anything else |
 | a string section has more than one staff | 4 |
@@ -217,7 +217,7 @@ Then steps 4 to 6 again: only the parts that changed are rendered, and the zip i
 - Paper: 10 x 13 in and Letter. A4 is not made. `"letter-small"` makes only the PDF smaller; the `.mscz` keeps the 10 x 13 in page.
 - One part for movements that run on without a break; the conventions of jazz parts; pages with 8 systems; a staff for three players taken apart ("a 3" stays one part).
 - A divided passage the score writes on two staves is not written on one staff, nor the other way round.
-- The score PDF is not compared for octave signs, pedal brackets, slurs, ties, tuplet numbers and rests, or for the height of unpitched notes. The page read back from MuseScore is not compared for articulations, dynamics, words, pedal marks and tuplets.
+- The score PDF is not compared for octave signs, pedal brackets, slurs, ties, tuplet numbers and rests, or for the height of unpitched notes. Of a PDF from Sibelius only the words are compared: an export from there can lose slurs, and nothing says so but the page. The page read back from MuseScore is not compared for articulations, dynamics, words, pedal marks and tuplets.
 - Room is made by the scripts only where a word, a dynamic or a letter runs into what follows it, where a rest stands on an accidental, and where a hairpin comes out too short; other collisions are named, not repaired.
 - A crowded page of a part on two staves, or of a section on several staves, is named and not planned again.
 

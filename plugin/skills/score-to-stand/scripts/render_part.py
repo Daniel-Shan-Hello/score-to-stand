@@ -68,12 +68,14 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hairpin_room
 import import_repairs
+import nested_tuplets
 import page_check
 import make_part
 import paper
 import pdf_pages
 import place_text
 import plan_layout
+import score_shape
 import run_musescore
 import stand
 import tuplet_numbers
@@ -582,7 +584,7 @@ def out_of_view(x, staves=()):
     return x
 
 
-def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=None, name_list=(), part_xml=None, section=None, staff_naming=None, apart=()):
+def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=None, name_list=(), part_xml=None, section=None, staff_naming=None, apart=(), numbers=None):
     """Repairs to MuseScore's own file after the MusicXML import. Returns the list of repairs.
 
     section: the staves of a part made of several staves of a section (make_part.join_section):
@@ -594,6 +596,7 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
     instruments of a percussion player).
 
     apart: [first measure of the part, measures of rest that do not join the measure of rest before them].
+    numbers: {measure as the scripts count: XML for it}, where the score's own numbers are another sequence (score_shape.number_marks).
     hide_numbers: measures whose number is not printed (a system that starts with a rehearsal letter).
     movement_gap: points between the subtitle and the heading of the movement ("I"), which
     make_part.py writes as a second line of the subtitle. The gap is an empty line of that size.
@@ -617,15 +620,18 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
     s, k = tempo_lines(s)
     if k:
         done.append("%d line(s) of a tempo change drawn in dashes, in the type of the tempo marks" % k)
-    if apart and apart[1]:
+    if apart and apart[1] or numbers:
         parts, num = re.split(r"(<Measure(?: [^>]*)?>)", s), apart[0] - 1
         for i in range(1, len(parts), 2):
             if "<Staff id=" in parts[i - 1] and i > 1 and num >= apart[0]:
-                break                       # (the property belongs to the measure: written once, in the first staff)
+                break                       # (these belong to the measure: written once, in the first staff)
             if real_measure(parts, i):
                 num += 1
-                if num in apart[1] and "<breakMultiMeasureRest>" not in parts[i + 1]:
-                    parts[i + 1] = re.sub(r"^(\s*<eid>[^<]*</eid>)?", lambda m: m.group(0) + "\n<breakMultiMeasureRest>1</breakMultiMeasureRest>", parts[i + 1], count=1)
+                own = "\n<breakMultiMeasureRest>1</breakMultiMeasureRest>" if num in apart[1] and "<breakMultiMeasureRest>" not in parts[i + 1] else ""
+                if numbers:
+                    parts[i + 1] = re.sub(r"\s*<(irregular|noOffset)>[^<]*</\1>", "", parts[i + 1])
+                    own += "\n" + numbers[num] if num in numbers else ""
+                parts[i + 1] = re.sub(r"^(\s*<eid>[^<]*</eid>)?", lambda m: m.group(0) + own, parts[i + 1], count=1) if own else parts[i + 1]
         s = "".join(parts)
     if part_xml:
         s, k = title_styles(s, part_xml)
@@ -903,10 +909,14 @@ def polish_mscx(path, hide_numbers=(), stretch=None, movement_gap=0, sections=No
         s, put = set_stretch(s, stretch)
         done.append("widened: %s" % ", ".join("m. %d x %s" % (m, stretch[m]) for m in put))
     if part_xml:                            # what the import lost or draws otherwise than the score (import_repairs.py)
+        s, _, _ = nested_tuplets.put_back(s, part_xml)
         s, more = import_repairs.repair(s, part_xml, real_measure, one_line=bool(sections))
         s, plain = import_repairs.tuplets_without_bracket(s, part_xml, real_measure)
+        s, numberless = import_repairs.tuplets_without_number(s)
+        if numberless:
+            more = list(more) + ["tuplets without their number, as the score has them (%d)" % numberless]
         if plain:
-            more = more + ["tuplets without a bracket, as the score has them: %s" % ", ".join("m. %d" % m for m in plain)]
+            more = list(more) + ["tuplets without a bracket, as the score has them: %s" % ", ".join("m. %d" % m for m in plain)]
         s, over = import_repairs.beams_as_written(s, part_xml, real_measure)
         if over:
             more = list(more) + ["beams put back that the import lost (over a barline, or from the middle of one): %s" % ", ".join("m. %d" % m for m in over)]
@@ -1817,6 +1827,22 @@ def style_for(style, staves, work_dir, one_line=False, section=False):
 READ_BACK_TIME = 0.125        # quarter notes: a hairpin begins or ends "at the same moment" within this
 
 
+def same_numbers(part_xml, back_xml):
+    """MuseScore writes the numbers it prints into its export; the part is counted 1, 2, 3 ... Where the two differ
+    (score_shape.count_measures) the export gets the part's numbers, measure by measure."""
+    mine = [m.get("number") for m in ET.parse(part_xml).getroot().find("part").findall("measure")]
+    tree = ET.parse(back_xml)
+    parts, changed = tree.getroot().findall("part"), False
+    for p in parts:
+        measures = p.findall("measure")
+        if len(measures) == len(mine) and [m.get("number") for m in measures] != mine:
+            changed = True
+            for m, x in zip(measures, mine):
+                m.set("number", x)
+    if changed:
+        tree.write(back_xml, encoding="UTF-8", xml_declaration=True)
+
+
 def read_back(part_xml, back_xml):
     """What the page lost: the part's MusicXML against the MusicXML MuseScore writes of the finished
     part (an export of the .mscz, which writes what it shows). {what: [measure, ...]}, empty when
@@ -1919,6 +1945,7 @@ def read_back(part_xml, back_xml):
         return dict(notes=out, gliss=gliss, wedges=wedges, lengths=lengths, numbers=numbers, beams=beams, graces=graces,
                     lines=lines, slurs=slurs, ties=ties, trills=trills)
 
+    same_numbers(part_xml, back_xml)
     want, got = read(part_xml), read(back_xml)
     lost = dict(accidentals=[], trill_accidentals=[], glissando_lines=[], hairpins=[], hairpins_with_another_end=[],
                 grace_notes_on_their_side_of_the_note=[], beams=[], trills=[], wavy_lines_of_trills_as_the_part_has_them=[],
@@ -2089,6 +2116,11 @@ def for_import(xml):
         found = True
         notes.append("slur over grace notes alone drawn to the note they lead to in mm. %s (MuseScore's import drops a slur "
                      "that begins and ends on grace notes)" % ", ".join(led))
+    found = bool(score_shape.tempo_inside(root)) or found
+    inner = nested_tuplets.for_import(root)
+    if inner:
+        found = True
+        notes.append("tuplets inside a tuplet in mm. %s: put in after the import, which cannot read them" % ", ".join(inner))
     after = []
     for m in root.iter("measure"):
         kids = [x for x in m if x.tag in ("note", "backup", "forward")]
@@ -2940,7 +2972,7 @@ def main():
         shutil.rmtree(build, ignore_errors=True)
         os.makedirs(build)
         left_out = import_part(a.mscore, drawn, xml, mscx)     # import
-        repairs = polish_mscx(mscx, hide, {int(m): v for m, v in (plan.get("stretch") or {}).items()}, apart=(report.get("first_measure", 1), report.get("rests_set_apart", ())),
+        repairs = polish_mscx(mscx, hide, {int(m): v for m, v in (plan.get("stretch") or {}).items()}, numbers=score_shape.number_marks(score_shape.labels(score_root)), apart=(report.get("first_measure", 1), report.get("rests_set_apart", ())),
                               movement_gap=MOVEMENT_GAP_PT if report.get("movement_heading") else 0,
                               sections=(report.get("percussion") or {}).get("sections"),
                               name_list=(report.get("percussion") or {}).get("header_lines", ()), part_xml=xml,
@@ -3691,6 +3723,7 @@ def main():
                   clefs_moved_to_entrance=report.get("clefs_moved_to_entrance", []), slurs_raised=slurs_raised,
                   slurs_left_touching=slurs_touching, ties_moved=ties_moved, ties_left_touching=ties_touching, tuplet_numbers_by_the_beam=numbers,
                   clefs_timed=report.get("clefs_timed", []), clefs_not_timed=report.get("clefs_not_timed", []),
+                  tuplets_joined=report.get("tuplets_joined", []), clefs_added=report.get("clefs_added", []), clefs_not_added=report.get("clefs_not_added", []),
                   grace_notes_after_left_out=report.get("grace_notes_after_left_out", []),
                   grace_notes_after_not_found=report.get("grace_notes_after_not_found", []),
                   player=report["player"],

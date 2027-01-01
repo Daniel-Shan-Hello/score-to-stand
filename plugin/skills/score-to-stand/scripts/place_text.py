@@ -1149,7 +1149,7 @@ def place(mscx_text, render, style_path, cue_size, placement=None, over_rests=()
         for r, (rs, rd, rx, rx1) in sorted(found.items()):
             if items[r]["refs"][0][0] != "RehearsalMark" or items[r]["slot"] != "above" or items[r]["fixed"] or r in pinned:
                 continue
-            first = items[r]["measure"] == systems[rs][0]["first"]
+            first = items[r]["measure"] == systems[rs][0]["first"] and items[r]["begins"]       # (not one over a beat inside the measure)
             target = rx
             if first:
                 target = systems[rs][0]["x0"] + (start_edge + letter_frame) * sp
@@ -1161,7 +1161,7 @@ def place(mscx_text, render, style_path, cue_size, placement=None, over_rests=()
                 at_start[r] = rs
             for t, (ts, td, tx, tx1) in sorted(found.items()):
                 if (items[t]["kind"] != tempo_look or items[t]["slot"] != "above" or items[t]["fixed"] or ts != rs
-                        or items[t]["measure"] != items[r]["measure"] or not items[t]["begins"] or t in later_in_rest):
+                        or items[t]["measure"] != items[r]["measure"] or items[t]["begins"] != items[r]["begins"] or t in later_in_rest):
                     continue
                 want = target + (rx1 - rx) + (letter_frame + (start_gap if first else letter_gap)) * sp
                 if abs(tx - want) > 0.1 * sp:
@@ -1172,7 +1172,7 @@ def place(mscx_text, render, style_path, cue_size, placement=None, over_rests=()
         # A tempo mark that begins a system and has no letter beside it stands over the clef, as in
         # the hand-made parts. (MuseScore puts it over the first note or rest, right of clef, key
         # signature and time signature.)
-        lettered = {items[r]["measure"] for r in range(len(items)) if items[r]["refs"][0][0] == "RehearsalMark" and items[r]["slot"] == "above"}
+        lettered = {items[r]["measure"] for r in range(len(items)) if items[r]["refs"][0][0] == "RehearsalMark" and items[r]["slot"] == "above" and items[r]["begins"]}
         opened = set()
         for t, (ts, td, tx, tx1) in sorted(found.items(), key=lambda kv: (kv[1][0], kv[1][2])):
             if t in later_in_rest:

@@ -76,6 +76,11 @@ The piece file:
                    measure is taken from the staff that has notes in it, and each instrument
                    is named where the player goes over to it. Nothing proposes this: how many
                    players there are is asked (Q1)
+    tempo_marks    [[1, 0, "Allegro giusto (quarter. = 144)"], ...]: measure, beat from 0, the tempo mark
+                   as the score's page has it where its file has lost it, or has another (make_part.tempo_mark)
+    tempo_marks    [[1, 0, "Allegro giusto (quarter. = 144)"], ...]: measure, beat from 0, the tempo
+                   mark as the page of the score has it, where its file has lost it or has another
+                   (make_part.tempo_mark: whole, half, quarter, eighth, 16th, with "." for a dot)
     metronome_in_brackets  "keep" or "leave out", for a score with metronome marks in square
                    brackets (an editor's; in a transcription often the tempo of the playback):
                    whether the parts print them. The draft says "leave out" (house style 5)
@@ -102,6 +107,8 @@ The piece file:
                    length of the measure: to the barline)
     arpeggio_through  {"part name": [[measure, beat], ...]}: a part on two staves whose score PDF
                    draws one arpeggio through both staves where the file has it on one, or as two
+    clefs_add      {"part name": [[measure, staff, beat, clef], ...]}: a clef change that the score PDF
+                   shows and the file has lost; beat from 0, clef "G2", "C3", "C4", "F4" (page_clefs.py)
     clef_time      {"part name": [[measure, staff, beat, to beat], ...]}: a clef change inside a
                    measure that the score PDF draws before another note than the file has it at
                    (Finale writes it where the first voice reaches it); beats from 0
@@ -244,8 +251,11 @@ from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_piece
 import make_part
+import page_clefs
+import page_words
 import plan_rests
 import score_marks
+import score_shape
 
 # words on a staff that tell its player how to play, and so are never meant for everyone
 TECHNIQUE = re.compile(r"^(pizz|arco|cresc|dim|decresc|div|unis|tutti|solo|soli|ord|trem|gliss|simile|sim\b|legato|stacc|marc|ten\b|"
@@ -298,6 +308,12 @@ def two_players(part):
     if any(n.find("chord") is not None for n in notes) or any((n.findtext("voice") or "1") != "1" for n in notes):
         return True
     return any(TWO_MARKS.match(w) for w in words)
+
+
+def says_two(part):
+    """Whether the words over a staff named in the singular say that two players read it: "a 2", "2."."""
+    words = [" ".join((w.text or "").split()) for w in part.iter("words")]
+    return any(re.match(r"^(a\s*2|a\s*due|2\.|II\.)$", w, re.I) for w in words) and not any(re.match(r"^(a\s*3|a\s*tre|3\.|III\.)", w, re.I) for w in words)
 
 
 # the instruments of the string sections, by the sound a file names for a staff or by its name
@@ -408,8 +424,11 @@ def part_infos(root):
         if len(numbers) == 2 and info["staves"] == 1 and not (info["strings"] and re.search(r"\bdiv", info["name"], re.I)):
             info["players"] = numbers
         word = (info["name"].split() or [""])[0]
-        if "players" not in info and info["staves"] == 1 and not info["unpitched"] and word in PLURAL and two_players(part):
-            info["players"], info["plural"] = [1, 2], PLURAL[word]
+        if "players" not in info and info["staves"] == 1 and not info["unpitched"]:
+            if word in PLURAL and two_players(part):
+                info["players"], info["plural"] = [1, 2], PLURAL[word]
+            elif word and not numbers and not re.search(r"\d", info["name"]) and make_part.one_note_instrument(root, info["id"]) and says_two(part):
+                info["players"], info["plural"] = [1, 2], word      # ("Flute", with "a 2" over its staff)
         out.append(info)
     return out
 
@@ -520,6 +539,11 @@ def name_as_shown(sp, name):
         shown = squash("".join((x.text or "") if x.tag == "display-text" else signs.get((x.text or "").strip(), "") for x in display))
         if squash(shown.replace("\u266d", "b").replace("\u266f", "#")).lower() == name.lower():
             return shown
+    return with_flat_sign(name)
+
+
+def with_flat_sign(name):
+    """"Clarinet in Bb" -> "Clarinet in B\u266d"."""
     return re.sub(r"\b([ABE])b(?=\s|$)", "\\1\u266d", name)
 
 
@@ -539,7 +563,7 @@ def printed_names(info):
             out.append((printed, number, flat("%s %d" % (info["abbreviation"], number)) if info["abbreviation"] else printed))
         return out
     for number in info["players"]:
-        printed = squash("%s%d%s" % (name.group(1), number, name.group(4))) if name else "%s (%d)" % (info["name"], number)
+        printed = with_flat_sign(squash("%s%d%s" % (name.group(1), number, name.group(4))) if name else "%s (%d)" % (info["name"], number))
         label = flat("%s%d%s" % (abbr.group(1), number, abbr.group(4))) if abbr else printed
         out.append((printed, number, label))
     return out
@@ -1014,6 +1038,7 @@ def stray_text(texts):
 # of his instruments stand over his entrances
 PLAYERS_STAFF = re.compile(r"\b(perc|schlagz|schlagw|batterie|bater|slagwerk|slagv|drum ?(set|kit)|drums$|player|spieler)", re.I)
 # what a player strikes with ("with soft mallets", "baguette d'eponges"): no instrument
+NO_INSTRUMENT = re.compile(r"^(a\s*\d|\d\.(\s*\d\.)*|[ivx]+\.?|div\w*\.?|unis\w*\.?|soli?|tutti|solo)$", re.I)      # words that say how many play
 BEATER = re.compile(r"^(?:(?:with|w/|avec|mit|con|two|deux|zwei|due|2)\s+(?:[\w'\u2019-]+\s+){0,3}|(?:[\w'\u2019-]+\s+)?)"
                     r"(?:baguettes?|mailloches?|(?:drum)?sticks?|mallets?|beaters?|brush(?:es)?|schl(?:\u00e4|ae|e)geln?|besen|bacchett[ae]|mazzuol[aeio]|spazzole)\b", re.I)
 
@@ -1046,7 +1071,7 @@ def percussion_proposal(root, infos, parts, lines):
             for d in m.findall("direction"):
                 text = make_part.words_text(d)
                 words = [w for w in d.iter("words") if (w.text or "").strip()]
-                if (text and not make_part.is_system_text(d) and d.find("direction-type/dynamics") is None
+                if (text and not NO_INSTRUMENT.match(" ".join(text.split())) and not make_part.is_system_text(d) and d.find("direction-type/dynamics") is None
                         and not any(w.get("font-style") == "italic" for w in words) and d.get("placement") != "below"):
                     found.append((int(m.get("number")), text, info["id"]))
     names = {t for _, t, pid in found if pid in ids}
@@ -1084,7 +1109,7 @@ def percussion_proposal(root, infos, parts, lines):
         elif unnamed and unnamed[0] < min(given[pid]):
             remarks.append("%s: enters in m. %d before any instrument is named" % (name_of[pid], unnamed[0]))
         out[name_of[pid]] = dict(positions={k: 0 for k in used}, instruments=[[m, t] for m, t in sorted(given[pid].items())],
-                                 header=", ".join(dict.fromkeys(t.lstrip("* ").strip() for _, t in sorted(given[pid].items()) if not BEATER.match(t))),
+                                 header=", ".join(dict.fromkeys(re.sub(r"^\((.*)\)$", r"\1", t.lstrip("* ").strip(" ,")) for _, t in sorted(given[pid].items()) if not BEATER.match(t))),
                                  proposed=True)
         if not any((x.text or "").strip() == "1" for x in part.iter("staff-lines")):
             out[name_of[pid]]["lines"] = 5          # a drum set and the like: the notes stand where the score puts them
@@ -1208,7 +1233,7 @@ def survey(score_path, given=None, start=None):
     boxed = make_part.bracketed_metronomes(root)
     # (the first draft leaves them out: a landmark must not lead into a mark the parts do not print)
     in_brackets = said.get("metronome_in_brackets") or (None if given or not boxed else "leave out")
-    make_part.add_marks(root, dict(rehearsal_marks=said.get("rehearsal_marks"), general_pauses=pauses, metronome_in_brackets=in_brackets))
+    make_part.add_marks(root, dict(rehearsal_marks=said.get("rehearsal_marks"), tempo_marks=said.get("tempo_marks"), general_pauses=pauses, metronome_in_brackets=in_brackets))
     infos = part_infos(root)
     by_id = {i["id"]: i for i in infos}
     if given and any("soloist" in p for p in given["parts"]):       # the piece file says who the soloist is
@@ -1393,7 +1418,8 @@ def survey(score_path, given=None, start=None):
     cue_lines += [dict(measures=[a, b], source=line[0], staff=line[1], parts=names, proposed=True) for (a, b, line), names in separate.items()]
     cue_lines.sort(key=lambda l: (l["measures"][0], "parts" in l))
 
-    facts = dict(score=os.path.basename(score_path), measures=n, staves=infos, structure=dict(
+    facts = dict(score=os.path.basename(score_path), measures=n, staves=infos, measure_numbers=score_shape.two_counts(score_shape.labels(root)),
+                 taken_apart=score_shape.taken_apart(root), structure=dict(
                      rehearsal=ev["rehearsal"], tempo=ev["tempo"], a_tempo=ev["other"], key_changes=sorted(ev["key"]),
                      fermatas=sorted(ev["fermata"]), repeats=sorted(ev["repeat"]), measure_seconds=measure_seconds(root),
                      navigation=navigation_marks(root), time_changes=sorted(ev.get("time", ())), irregular=sorted(ev.get("irregular", ()))),
@@ -1587,6 +1613,8 @@ def questions(facts, piece, by_id, wanted):
            "- **C. Go through all of it.**", "",
            "Every proposal says who made it: the scripts (a rule, applied blindly), the AI (it looked at the music; its reason is given), "
            "or you. The answers are recorded in `piece.json`.", ""]
+    if facts.get("measure_numbers"):
+        out += [facts["measure_numbers"], ""]
     only = piece.get("only") or []
     if only:
         out += ["**Only these parts are asked for** (`only` in the piece file): %s. The questions about cues, shared staves and notes played "
@@ -1618,6 +1646,18 @@ def questions(facts, piece, by_id, wanted):
                 "The parts print them, after their note and without a slash. If the score does not show one of them, say so "
                 "(`grace_after_remove` in the piece file: `{\"part name\": [measure]}`).%s"
                 % (where, (" Left out now: %s." % "; ".join("%s m. %s" % (n, ", ".join(map(str, ms))) for n, ms in left.items())) if left else ""), ""]
+    for t in facts.get("taken_apart") or []:
+        out += ["**About the file:** it writes the %d staves named \"%s\" as one instrument on %d staves, as a piano is written. They are read as staves of "
+                "their own, with these names: %s. The numbers are a guess from the words and the notes on them: compare them with the names on the first "
+                "page of the score, and correct the names and the players of the parts where they differ."
+                % (t["staves"], t["name"], t["staves"], ", ".join("\"%s\"" % x for x in t["parts"])), ""]
+    bare = [(t["parts"][k], t["slurs"][0]) for t in facts.get("taken_apart") or [] for k in range(1, len(t["parts"])) if not t["slurs"][k] and t["slurs"][0] > 4]
+    if bare:
+        out += ["**Slurs lost:** the file has none on the staff of %s. Sibelius leaves out the slurs of every staff but the first when it writes "
+                "several staves as one instrument. Look at the page: if the score has slurs there, these parts come without them, and no field of the piece "
+                "file puts them in. Say so to the composer in the first message: he can make each of these staves an instrument of its own in the "
+                "score and export again, or draw the slurs in the finished MuseScore files."
+                % ", ".join("%s (the first staff has %d)" % x for x in bare), ""]
     for h in facts.get("hidden_staves") or []:
         out += ["**About the file:** the staff \"%s\"%s (%s, %d notes) is never printed in the score: the file marks it as hidden in every "
                 "system. It is taken as a line kept for playback or for study, not as an instrument: no part is made of it and nothing is "
@@ -1641,7 +1681,7 @@ def questions(facts, piece, by_id, wanted):
             note.append("one part for the section, with the staves the score gives it: %s" % (
                 ", ".join(others) if others else "the score writes it on %d staves" % info["staves"]))
         if "player" in p:
-            note.append("shares the staff, player %d" % p["player"])
+            note.append("shares the staff, player %d%s" % (p["player"], " (named in the singular; the score says \"a 2\" or \"2.\" there)" if info.get("plural") == info["name"].split()[0] else ""))
         if p.get("soloist") or (info.get("soloist") and "soloist" not in p):
             note.append("soloist" + (" (%s)" % info["soloist"] if info.get("soloist") and not info["soloist"].startswith("the piece") else ""))
         if info["transposition"] != [0, 0]:
@@ -2037,9 +2077,24 @@ def questions(facts, piece, by_id, wanted):
     return "\n".join(out)
 
 
-def score_pdf_section(res, found, props, piece):
+def clef_missing(twice):
+    """What questions.md says where the file changes to a clef that is in force already (page_clefs.said_twice)."""
+    return ["**A clef change may be missing in the file:** %s, with no other clef between. Look at that staff on the page: where it goes back to "
+            "another clef between these measures, write that into `clefs_add` (`{\"Viola\": [[25, 1, 0, \"C3\"]]}`: measure, staff, beat from 0, "
+            "clef), and look at the other staves that change their clef too: a program that loses one loses more. (Some files only say a clef twice.)" % "; ".join(
+                "%s changes to the %s in m. %d and to the same in m. %d" % (x["name"], page_clefs.words(x["clef"]), x["since"], x["measure"]) for x in twice), ""]
+
+
+def score_pdf_section(res, found, props, piece, lost=(), twice=()):
     """questions.md: what the score PDF says against the file, and what the piece file does with it."""
     out = ["", "## The score PDF against the file", ""]
+    if lost:
+        out += ["**On the page, and nowhere in the file:** %s. Look at each on its page. A tempo mark, which every part needs, goes into `tempo_marks` "
+                "(`[[1, 0, \"Allegro giusto (quarter. = 144)\"]]`; it takes the place of a metronome mark the file has there), a word or dynamic of one "
+                "player into `words_add` or `dynamics_add`. Where a page of text tells the players what signs mean or how to play, ask the composer "
+                "whether the parts should have it." % "; ".join("p. %d \"%s\"" % (w["page"], w["text"]) for w in lost), ""]
+    if twice:
+        out += clef_missing(twice)
     if "error" in res:
         return out + ["Not compared: %s." % res["error"], ""]
     out += [score_marks.report(res).split("\n")[0], "",
@@ -2096,6 +2151,11 @@ def score_pdf_section(res, found, props, piece):
         for m, b in items:
             out.append("- %s m. %d beat %.4g: one arpeggio through both staves on the page, which the file gives to one staff or as two. "
                        "The part has it so (`arpeggio_through`)." % (name, m, b + 1))
+    for name, items in piece.get("clefs_add", {}).items():
+        out.append("- %s: the file has lost %s of the page (%s). The part has %s as the page (`clefs_add`)." % (
+            name, "a clef change" if len(items) == 1 else "%d clef changes" % len(items),
+            ", ".join("m. %d%s %s%s" % (m, " beat %.4g" % (b + 1) if b else "", page_clefs.words(c), ", staff %d" % st if st > 1 else "") for m, st, b, c in items),
+            "it" if len(items) == 1 else "them"))
     for name, items in piece.get("clef_time", {}).items():
         for m, st, b, to in items:
             out.append("- %s m. %d: the page changes the clef of the %s staff before beat %.4g, the file at beat %.4g, so the notes between "
@@ -2158,10 +2218,15 @@ if __name__ == "__main__":
     facts, piece, by_id, wanted = survey(args[0], given, start)
     os.makedirs(args[1], exist_ok=True)
     extra = []
+    if not score_pdf and not given:
+        root = ET.parse(args[0]).getroot()
+        score_shape.count_measures(root)
+        twice = [dict(x, name=by_id[x["part"]]["name"]) for x in page_clefs.said_twice(root) if x["part"] in by_id]
+        extra = ["", "## The clefs", ""] + clef_missing(twice) if twice else []
     if score_pdf:
         res = score_marks.check(args[0], score_pdf)
         found = score_marks.findings(res) if "error" not in res else []
-        props = score_marks.proposals(found, piece["parts"]) if "error" not in res else dict(text_remove={}, text_move=[], text_shift={}, hairpin_shift={}, arpeggio_through={}, clef_time={}, dynamics_add={})
+        props = score_marks.proposals(found, piece["parts"]) if "error" not in res else dict(text_remove={}, text_move=[], text_shift={}, hairpin_shift={}, arpeggio_through={}, clef_time={}, dynamics_add={}, clefs_add={})
         if not given:                       # the draft follows the page; a worked-on piece file keeps what it has
             for name, items in props["text_remove"].items():
                 have = piece.setdefault("text_remove", {}).setdefault(name, [])
@@ -2178,11 +2243,17 @@ if __name__ == "__main__":
                 piece["arpeggio_through"] = props["arpeggio_through"]
             if props["clef_time"]:
                 piece["clef_time"] = props["clef_time"]
+            if props["clefs_add"]:
+                piece["clefs_add"] = props["clefs_add"]
         if "error" not in res:
             with open(os.path.join(args[1], "score-marks.md"), "w", encoding="utf-8") as f:
                 f.write(score_marks.report(res) + "\n")
         facts["score_pdf"] = dict(error=res.get("error"), findings=found)
-        extra = score_pdf_section(res, found, props, piece)
+        root = ET.parse(args[0]).getroot()
+        score_shape.count_measures(root)
+        facts["page_words"] = page_words.missing(root, score_pdf)
+        twice = [dict(x, name=by_id[x["part"]]["name"]) for x in (page_clefs.said_twice(root) if "error" in res else []) if x["part"] in by_id]
+        extra = score_pdf_section(res, found, props, piece, facts["page_words"], twice)
     with open(os.path.join(args[1], "questions.md"), "w", encoding="utf-8") as f:
         f.write(questions(facts, piece, by_id, wanted) + "\n" + "\n".join(extra))
     made = [p for p in piece["parts"] if "skip" not in p and not p.get("in") and (not piece.get("only") or p["name"] in piece["only"])]
