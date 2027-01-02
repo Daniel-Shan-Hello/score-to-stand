@@ -2,6 +2,8 @@
 
 **Orchestral parts from your full score.** Give an AI the score and get back one part for each player: page turns planned, long rests counted together, cues written in, every note checked against the score.
 
+**Tested with a whole orchestra:** all 29 parts in one chat, in about 40 minutes or less.
+
 ![A full score on the left, three finished parts on the right](docs/images/score-to-parts.png)
 
 ### [⬇ Download score-to-stand.skill](https://github.com/Daniel-Shan-Hello/score-to-stand/releases/latest/download/score-to-stand.skill)
@@ -89,9 +91,11 @@ All decisions about a piece live in one file, `piece.json`. The parts are made f
 
 | | Claude Opus 5.5 / 5.6 | GPT Astra 6.3 | Gemini Neon |
 |---|---|---|---|
-| 6 parts of an orchestral piece | 44 min | 22 min | 31 min |
-| 8 parts of a wind octet | 52 min | 20 min | 26 min |
+| 6 parts of an orchestral piece (older version, December 20) | 44 min | 22 min | 31 min |
+| 8 parts of a wind octet (older version, December 21) | 52 min | 20 min | 26 min |
 | **all 29 parts of a piece for piano and orchestra**, in one chat (version 2027-01-01) | 40 min | under 25 min | not run |
+
+The first two rows are from before December 29, 2026, when the scripts became four to five times as fast. They have not been timed again since.
 
 By hand, one part takes the author about one to two hours. Most of the AI's time runs without you: your share is to answer its questions once and to look through the parts. The slowest run so far took a tester two hours, for the five parts of a quintet; its main cause, waiting for MuseScore, has since been repaired.
 
